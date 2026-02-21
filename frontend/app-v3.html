@@ -7,44 +7,40 @@
   <meta name="description" content="VoteVerse – Blockchain voting with NFT voter badges. Powered by Ethereum."/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
-
   <!-- Ethers.js v6 from CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
-
   <style>
     /* ─── ROOT ─────────────────────────────────────────────────── */
     :root{
-      --bg:         #060910;
-      --bg2:        #0d1117;
-      --card:       #111827;
-      --card2:      #1a2234;
-      --indigo:     #6366f1;
-      --purple:     #8b5cf6;
-      --cyan:       #06b6d4;
-      --green:      #10b981;
-      --red:        #ef4444;
-      --yellow:     #f59e0b;
-      --pink:       #ec4899;
-      --txt:        #f1f5f9;
-      --txt2:       #94a3b8;
-      --muted:      #64748b;
-      --border:     rgba(99,102,241,.18);
-      --bh:         rgba(99,102,241,.45);
-      --r:          8px;
-      --r2:         14px;
-      --r3:         20px;
-      --sw:         260px;
-      --font:       'Inter',sans-serif;
-      --display:    'Space Grotesk',sans-serif;
+      --bg: #060910;
+      --bg2: #0d1117;
+      --card: #111827;
+      --card2: #1a2234;
+      --indigo: #6366f1;
+      --purple: #8b5cf6;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --pink: #ec4899;
+      --txt: #f1f5f9;
+      --txt2: #94a3b8;
+      --muted: #64748b;
+      --border: rgba(99,102,241,.18);
+      --bh: rgba(99,102,241,.45);
+      --r: 8px;
+      --r2: 14px;
+      --r3: 20px;
+      --sw: 260px;
+      --font: 'Inter',sans-serif;
+      --display: 'Space Grotesk',sans-serif;
     }
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     html{font-size:16px;scroll-behavior:smooth}
     body{font-family:var(--font);background:var(--bg);color:var(--txt);line-height:1.6;overflow-x:hidden;min-height:100vh}
     ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:3px}
-
     /* ─── LAYOUT ─────────────────────────────────────────────── */
     .layout{display:flex;min-height:100vh}
-
     /* ─── SIDEBAR ────────────────────────────────────────────── */
     .sidebar{
       width:var(--sw);background:var(--bg2);border-right:1px solid var(--border);
@@ -65,7 +61,6 @@
     .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0}
     .dot.red{background:var(--red);animation:none}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-
     /* ─── TOPBAR ─────────────────────────────────────────────── */
     .topbar{position:fixed;top:0;left:var(--sw);right:0;height:62px;background:rgba(6,9,16,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 26px;z-index:100}
     .tb-left{display:flex;align-items:center;gap:11px}
@@ -73,7 +68,6 @@
     .tb-right{display:flex;align-items:center;gap:10px}
     .ham{display:none;background:none;border:none;cursor:pointer;padding:7px;flex-direction:column;gap:5px}
     .ham span{display:block;width:22px;height:2px;background:var(--txt);border-radius:2px}
-
     /* ─── BUTTONS ────────────────────────────────────────────── */
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 18px;border-radius:var(--r);font-size:.86rem;font-weight:600;cursor:pointer;border:none;transition:all .22s ease;white-space:nowrap;font-family:var(--font)}
     .btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
@@ -93,12 +87,10 @@
     .wallet-btn{background:linear-gradient(135deg,var(--indigo),var(--purple));color:#fff;padding:8px 16px;border-radius:var(--r);font-size:.83rem;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .22s;box-shadow:0 0 16px rgba(99,102,241,.3)}
     .wallet-btn:hover{transform:translateY(-2px);box-shadow:0 0 28px rgba(99,102,241,.5)}
     .wallet-btn.connected{background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.38);color:var(--green);box-shadow:none}
-
     /* ─── MAIN ───────────────────────────────────────────────── */
     .main{margin-left:var(--sw);padding-top:62px;flex:1;min-height:100vh}
     .page{display:none;padding:30px 26px;max-width:1120px}
     .page.active{display:block}
-
     /* ─── CONNECT SCREEN ──────────────────────────────────────── */
     .connect-screen{min-height:calc(100vh - 62px);display:flex;align-items:center;justify-content:center;padding:40px 20px}
     .connect-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:52px 44px;max-width:480px;width:100%;text-align:center}
@@ -108,12 +100,10 @@
     .con-steps{display:flex;flex-direction:column;gap:9px;margin-bottom:28px;text-align:left}
     .con-step{display:flex;align-items:center;gap:11px;font-size:.88rem;color:var(--txt2)}
     .snum{width:22px;height:22px;border-radius:50%;background:rgba(99,102,241,.18);border:1px solid rgba(99,102,241,.38);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:var(--indigo);flex-shrink:0}
-
     /* ─── PAGE HEADER ─────────────────────────────────────────── */
     .ph{margin-bottom:24px}
     .ph-title{font-family:var(--display);font-size:1.75rem;font-weight:800;letter-spacing:-.4px}
     .ph-sub{color:var(--txt2);font-size:.93rem;margin-top:3px}
-
     /* ─── STAT CARDS ──────────────────────────────────────────── */
     .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
     .sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:18px 22px;position:relative;overflow:hidden}
@@ -121,18 +111,15 @@
     .sc-lbl{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
     .sc-val{font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1}
     .sc-sub{font-size:.78rem;color:var(--muted);margin-top:3px}
-
     /* ─── GRADIENT TEXT ───────────────────────────────────────── */
     .gt{background:linear-gradient(135deg,var(--indigo),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
     .gp{background:linear-gradient(135deg,var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-
     /* ─── STATUS BADGES ───────────────────────────────────────── */
     .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:700;white-space:nowrap;flex-shrink:0}
-    .b-active  {background:rgba(16,185,129,.14);color:var(--green);border:1px solid rgba(16,185,129,.3)}
+    .b-active {background:rgba(16,185,129,.14);color:var(--green);border:1px solid rgba(16,185,129,.3)}
     .b-upcoming{background:rgba(245,158,11,.14);color:var(--yellow);border:1px solid rgba(245,158,11,.3)}
-    .b-ended   {background:rgba(99,102,241,.14);color:var(--indigo);border:1px solid rgba(99,102,241,.3)}
-    .b-final   {background:rgba(139,92,246,.14);color:var(--purple);border:1px solid rgba(139,92,246,.3)}
-
+    .b-ended {background:rgba(99,102,241,.14);color:var(--indigo);border:1px solid rgba(99,102,241,.3)}
+    .b-final {background:rgba(139,92,246,.14);color:var(--purple);border:1px solid rgba(139,92,246,.3)}
     /* ─── ELECTIONS GRID ──────────────────────────────────────── */
     .elections-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
     .ec{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:22px;cursor:pointer;transition:all .22s ease;position:relative;overflow:hidden}
@@ -144,18 +131,15 @@
     .ec-desc{color:var(--txt2);font-size:.82rem;line-height:1.5;margin-bottom:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .ec-meta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted);padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:7px}
     .mi{display:flex;align-items:center;gap:4px}
-
     /* ─── TABS ────────────────────────────────────────────────── */
     .tabs{display:flex;gap:3px;background:rgba(255,255,255,.04);border-radius:var(--r2);padding:4px;margin-bottom:22px;overflow-x:auto}
     .tab{padding:7px 16px;border-radius:var(--r);font-size:.83rem;font-weight:600;cursor:pointer;color:var(--txt2);border:none;background:none;transition:all .2s;white-space:nowrap;font-family:var(--font)}
     .tab.active{background:var(--card);color:var(--txt);box-shadow:0 1px 5px rgba(0,0,0,.28)}
-
     /* ─── COUNTDOWN ───────────────────────────────────────────── */
     .countdown{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
     .cds{background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.23);border-radius:var(--r);padding:7px 13px;text-align:center;min-width:58px}
     .cdn{font-family:var(--display);font-size:1.5rem;font-weight:800;color:var(--indigo);line-height:1}
     .cdl{font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:2px}
-
     /* ─── CANDIDATE CARDS ─────────────────────────────────────── */
     .cand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:18px 0}
     .cc{background:var(--card);border:2px solid var(--border);border-radius:var(--r3);padding:22px;cursor:pointer;transition:all .22s;position:relative;text-align:center}
@@ -172,11 +156,9 @@
     .cv span{color:var(--indigo);font-size:1.25rem;font-family:var(--display);font-weight:800}
     .pbar{background:rgba(255,255,255,.07);border-radius:999px;height:5px;overflow:hidden;margin-bottom:8px}
     .pbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--indigo),var(--cyan));transition:width .7s ease}
-
     /* ─── VOTE ACTION BOX ─────────────────────────────────────── */
     .vab{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:22px;margin-top:22px}
     .voted-banner{display:flex;align-items:center;gap:11px;padding:14px 18px;background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.28);border-radius:var(--r2);color:var(--green);font-weight:600;font-size:.93rem}
-
     /* ─── NFT BADGE CARD ──────────────────────────────────────── */
     .nft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
     .nft-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);overflow:hidden;transition:all .25s}
@@ -185,7 +167,6 @@
     .nft-body{padding:14px}
     .nft-name{font-weight:700;font-size:.9rem;margin-bottom:4px}
     .nft-meta{color:var(--muted);font-size:.76rem;line-height:1.6}
-
     /* ─── RESULTS ─────────────────────────────────────────────── */
     .rrow{margin-bottom:14px}
     .rhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:.88rem}
@@ -194,7 +175,6 @@
     .rbar{background:rgba(255,255,255,.05);border-radius:999px;height:9px;overflow:hidden}
     .rbar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--indigo),var(--cyan));transition:width .9s ease}
     .rbar-fill.winner{background:linear-gradient(90deg,var(--green),#34d399)}
-
     /* ─── FORMS ───────────────────────────────────────────────── */
     .fg{margin-bottom:14px}
     .fl{display:block;font-size:.78rem;font-weight:600;color:var(--txt2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
@@ -202,15 +182,12 @@
     .fi:focus,.fta:focus,.fsel:focus{border-color:var(--indigo);box-shadow:0 0 0 3px rgba(99,102,241,.14)}
     .fta{resize:vertical;min-height:76px}
     .fsel option{background:var(--card)}
-
     /* ─── ADMIN GRID ──────────────────────────────────────────── */
-    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
     .acard{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:26px}
     .acard-title{font-family:var(--display);font-size:1.05rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:7px}
-
     /* ─── DIVIDER ─────────────────────────────────────────────── */
     .divider{height:1px;background:var(--border);margin:20px 0}
-
     /* ─── TOAST ───────────────────────────────────────────────── */
     .toast-wrap{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:9px;z-index:9999}
     .toast{display:flex;align-items:flex-start;gap:11px;padding:13px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);box-shadow:0 6px 28px rgba(0,0,0,.5);min-width:270px;max-width:370px;animation:tin .28s ease both;position:relative;overflow:hidden}
@@ -221,14 +198,12 @@
     .t-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;line-height:1;flex-shrink:0}
     @keyframes tin{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
     @keyframes tout{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(100%)}}
-
     /* ─── LOADING ─────────────────────────────────────────────── */
     .loading-overlay{position:fixed;inset:0;background:rgba(6,9,16,.82);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9000;flex-direction:column;gap:14px}
     .spinner{width:42px;height:42px;border:3px solid rgba(255,255,255,.12);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
     .spin-sm{width:18px;height:18px;border-width:2px}
     @keyframes spin{to{transform:rotate(360deg)}}
     .loading-txt{color:var(--txt2);font-size:.93rem}
-
     /* ─── MODAL ───────────────────────────────────────────────── */
     .mo{position:fixed;inset:0;background:rgba(6,9,16,.86);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:8000;padding:20px;opacity:0;pointer-events:none;transition:opacity .22s}
     .mo.open{opacity:1;pointer-events:all}
@@ -237,28 +212,22 @@
     .mo-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
     .mo-title{font-family:var(--display);font-size:1.25rem;font-weight:700}
     .mo-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem;transition:color .2s}.mo-x:hover{color:var(--txt)}
-
     /* ─── EMPTY STATE ─────────────────────────────────────────── */
     .empty{text-align:center;padding:60px 20px;color:var(--muted)}
     .empty-ico{font-size:2.8rem;margin-bottom:14px;display:block}
     .empty-t{font-size:1.05rem;font-weight:600;margin-bottom:6px;color:var(--txt2)}
     .empty-d{font-size:.88rem}
-
     /* ─── BACK BTN ────────────────────────────────────────────── */
     .back{display:inline-flex;align-items:center;gap:5px;color:var(--txt2);font-size:.85rem;font-weight:500;cursor:pointer;border:none;background:none;padding:5px 0;margin-bottom:18px;transition:color .2s;font-family:var(--font)}
     .back:hover{color:var(--txt)}
-
     /* ─── NFT SHOWCASE ────────────────────────────────────────── */
     .nft-showcase{background:linear-gradient(135deg,rgba(99,102,241,.1),rgba(6,182,212,.06));border:1px solid rgba(99,102,241,.28);border-radius:var(--r3);padding:24px;margin-top:22px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
     .nft-preview{width:140px;height:140px;border-radius:var(--r2);overflow:hidden;flex-shrink:0;border:1px solid var(--border);background:var(--card2)}
     .nft-preview img{width:100%;height:100%;object-fit:cover}
-
     /* ─── SEPOLIA BANNER ──────────────────────────────────────── */
     .sepolia-banner{background:linear-gradient(90deg,rgba(99,102,241,.15),rgba(139,92,246,.1));border:1px solid rgba(99,102,241,.3);border-radius:var(--r2);padding:12px 18px;margin-bottom:22px;display:flex;align-items:center;gap:12px;font-size:.85rem;flex-wrap:wrap;gap:8px}
-
     /* ─── SIDEBAR OVERLAY (mobile) ────────────────────────────── */
     .sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:199}
-
     /* ─── RESPONSIVE ──────────────────────────────────────────── */
     @media(max-width:900px){
       .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
@@ -271,20 +240,24 @@
       .elections-grid{grid-template-columns:1fr}.topbar{padding:0 14px}
       .countdown{gap:5px}.cds{padding:5px 9px;min-width:48px}.cdn{font-size:1.2rem}
     }
-    @media(max-width:360px){.cand-grid{grid-template-columns:1fr}}
+    @media(max-width:380px){
+      .cand-grid{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr}
+      .elections-grid{grid-template-columns:1fr}
+      .nft-grid{grid-template-columns:1fr}
+      .admin-grid{grid-template-columns:1fr}
+      .con-steps{gap:8px}
+    }
   </style>
 </head>
 <body>
-
 <!-- Loading Overlay -->
 <div class="loading-overlay" id="loading">
   <div class="spinner"></div>
   <div class="loading-txt" id="loadTxt">Connecting to blockchain...</div>
 </div>
-
 <!-- Toast Container -->
 <div class="toast-wrap" id="toasts"></div>
-
 <!-- Confirm Vote Modal -->
 <div class="mo" id="voteModal">
   <div class="mo-box">
@@ -310,7 +283,6 @@
     </div>
   </div>
 </div>
-
 <!-- NFT Preview Modal -->
 <div class="mo" id="nftModal">
   <div class="mo-box" style="max-width:400px">
@@ -323,11 +295,9 @@
     <button class="btn btn-outline btn-full" style="margin-top:14px" onclick="document.getElementById('nftModal').classList.remove('open')">Close</button>
   </div>
 </div>
-
 <div class="layout">
   <!-- Sidebar Overlay -->
   <div class="sb-ov" id="sbOv" onclick="closeSb()"></div>
-
   <!-- ── SIDEBAR ────────────────────────────────────────── -->
   <aside class="sidebar" id="sidebar">
     <a href="#" class="sb-logo" onclick="nav('dashboard');return false">
@@ -336,13 +306,13 @@
     </a>
     <nav class="sb-nav">
       <div class="nav-lbl">Main</div>
-      <div class="nav-item active" data-p="dashboard"  onclick="nav('dashboard')"><span class="nav-ico">📊</span>Dashboard</div>
-      <div class="nav-item" data-p="elections"  onclick="nav('elections')"><span class="nav-ico">🗳️</span>Browse Elections</div>
-      <div class="nav-item" data-p="my-votes"   onclick="nav('my-votes')"><span class="nav-ico">✅</span>My Votes</div>
-      <div class="nav-item" data-p="my-nfts"    onclick="nav('my-nfts')"><span class="nav-ico">🎖️</span>My NFT Badges</div>
-      <div class="nav-item" data-p="results"    onclick="nav('results')"><span class="nav-ico">📈</span>Live Results</div>
+      <div class="nav-item active" data-p="dashboard" onclick="nav('dashboard')"><span class="nav-ico">📊</span>Dashboard</div>
+      <div class="nav-item" data-p="elections" onclick="nav('elections')"><span class="nav-ico">🗳️</span>Browse Elections</div>
+      <div class="nav-item" data-p="my-votes" onclick="nav('my-votes')"><span class="nav-ico">✅</span>My Votes</div>
+      <div class="nav-item" data-p="my-nfts" onclick="nav('my-nfts')"><span class="nav-ico">🎖️</span>My NFT Badges</div>
+      <div class="nav-item" data-p="results" onclick="nav('results')"><span class="nav-ico">📈</span>Live Results</div>
       <div class="nav-lbl" style="margin-top:14px">Admin</div>
-      <div class="nav-item" data-p="admin"      onclick="nav('admin')"><span class="nav-ico">⚙️</span>Admin Panel</div>
+      <div class="nav-item" data-p="admin" onclick="nav('admin')"><span class="nav-ico">⚙️</span>Admin Panel</div>
     </nav>
     <div class="sb-bot">
       <div class="net-badge" id="netBadge">
@@ -351,7 +321,6 @@
       </div>
     </div>
   </aside>
-
   <!-- ── TOPBAR ─────────────────────────────────────────── -->
   <header class="topbar">
     <div class="tb-left">
@@ -362,10 +331,8 @@
       <button class="wallet-btn" id="walletBtn" onclick="connectWallet()">🦊 Connect Wallet</button>
     </div>
   </header>
-
   <!-- ── MAIN ──────────────────────────────────────────── -->
   <main class="main">
-
     <!-- Connect Screen -->
     <div id="connectScreen" class="connect-screen" style="display:none">
       <div class="connect-card">
@@ -381,7 +348,6 @@
         <p style="color:var(--muted);font-size:.78rem;margin-top:14px">No MetaMask? <a href="https://metamask.io" target="_blank" style="color:var(--cyan)">Install it here →</a></p>
       </div>
     </div>
-
     <!-- ── DASHBOARD ──────────────────────────────────────── -->
     <div class="page active" id="page-dashboard">
       <div class="ph"><h1 class="ph-title">Dashboard 📊</h1><p class="ph-sub">Your VoteVerse overview</p></div>
@@ -398,7 +364,6 @@
       </div>
       <div class="elections-grid" id="dashElecs"></div>
     </div>
-
     <!-- ── BROWSE ELECTIONS ───────────────────────────────── -->
     <div class="page" id="page-elections">
       <div class="ph"><h1 class="ph-title">Browse Elections 🗳️</h1><p class="ph-sub">Click any election to vote or view results</p></div>
@@ -411,19 +376,16 @@
       </div>
       <div class="elections-grid" id="elecsGrid"></div>
     </div>
-
     <!-- ── ELECTION DETAIL ────────────────────────────────── -->
     <div class="page" id="page-detail">
       <button class="back" onclick="nav('elections')">← Back to Elections</button>
       <div id="detailContent"></div>
     </div>
-
     <!-- ── MY VOTES ───────────────────────────────────────── -->
     <div class="page" id="page-my-votes">
       <div class="ph"><h1 class="ph-title">My Votes ✅</h1><p class="ph-sub">Your on-chain voting history</p></div>
       <div id="myVotesList"></div>
     </div>
-
     <!-- ── MY NFT BADGES ──────────────────────────────────── -->
     <div class="page" id="page-my-nfts">
       <div class="ph"><h1 class="ph-title">My NFT Badges 🎖️</h1><p class="ph-sub">Proof-of-vote NFTs earned for participating in elections</p></div>
@@ -432,7 +394,6 @@
       </div>
       <div class="nft-grid" id="nftGrid"></div>
     </div>
-
     <!-- ── LIVE RESULTS ───────────────────────────────────── -->
     <div class="page" id="page-results">
       <div class="ph"><h1 class="ph-title">Live Results 📈</h1><p class="ph-sub">Real-time vote counts from the blockchain</p></div>
@@ -442,7 +403,6 @@
       </div>
       <div id="resContent"></div>
     </div>
-
     <!-- ── ADMIN PANEL ─────────────────────────────────────── -->
     <div class="page" id="page-admin">
       <div class="ph"><h1 class="ph-title">Admin Panel ⚙️</h1><p class="ph-sub">Only the contract deployer can use this</p></div>
@@ -472,40 +432,46 @@
             <div class="fg"><label class="fl">Image URL</label><input class="fi" id="cImg" placeholder="https://... (optional)"/></div>
             <button class="btn btn-primary btn-full" onclick="addCand()">👤 Add Candidate</button>
           </div>
-          <!-- Register Voter -->
+          <!-- Register Single Voter -->
           <div class="acard">
-            <div class="acard-title">📋 Register Voter</div>
+            <div class="acard-title">📋 Register Single Voter</div>
+            <p style="color:var(--txt2);font-size:.85rem;line-height:1.6;margin-bottom:18px">Register a single voter for a whitelist-only election.</p>
             <div class="fg"><label class="fl">Election *</label><select class="fsel" id="rElec"><option value="">Select...</option></select></div>
             <div class="fg"><label class="fl">Voter Address *</label><input class="fi" id="rAddr" placeholder="0x..."/></div>
-            <button class="btn btn-success btn-full" style="margin-bottom:10px" onclick="regVoter()">✅ Register Voter</button>
-            <div class="divider" style="margin:14px 0"/>
-            <div class="acard-title" style="font-size:.93rem;margin-bottom:12px">📋 Batch Register</div>
+            <button class="btn btn-success btn-full" onclick="regVoter()">✅ Register Voter</button>
+          </div>
+          <!-- Batch Register Voters -->
+          <div class="acard">
+            <div class="acard-title">📋 Batch Register Voters</div>
+            <p style="color:var(--txt2);font-size:.85rem;line-height:1.6;margin-bottom:18px">Register multiple voters at once (one per line).</p>
+            <div class="fg"><label class="fl">Election *</label><select class="fsel" id="bElec"><option value="">Select...</option></select></div>
             <div class="fg"><label class="fl">Addresses (one per line)</label><textarea class="fta" id="bAddrs" placeholder="0xAAA...&#10;0xBBB..." style="min-height:72px"></textarea></div>
             <button class="btn btn-outline btn-full" onclick="batchReg()">📋 Batch Register</button>
           </div>
-          <!-- Finalize + Refresh -->
+          <!-- Finalize Election -->
           <div class="acard">
             <div class="acard-title">🏁 Finalize Election</div>
-            <p style="color:var(--txt2);font-size:.85rem;line-height:1.6;margin-bottom:18px">Locking the election permanently declares the winner. Cannot be undone.</p>
+            <p style="color:var(--txt2);font-size:.85rem;line-height:1.6;margin-bottom:18px">Lock the election and declare the winner. Permanent action.</p>
             <div class="fg"><label class="fl">Election *</label><select class="fsel" id="fElec"><option value="">Select...</option></select></div>
             <button class="btn btn-danger btn-full" onclick="finalizeElec()">🏁 Finalize Election</button>
-            <div class="divider"/>
-            <div class="acard-title" style="font-size:.93rem;margin-bottom:8px">🔄 Refresh</div>
+          </div>
+          <!-- Refresh Data -->
+          <div class="acard">
+            <div class="acard-title">🔄 Refresh Data</div>
+            <p style="color:var(--muted);font-size:.82rem;margin-bottom:12px">Reload all data from the blockchain.</p>
             <button class="btn btn-ghost btn-full" onclick="refreshAll()">🔄 Reload Blockchain Data</button>
           </div>
         </div>
       </div>
       <div id="adminDenied" style="display:none">
-        <div class="empty"><span class="empty-ico">🔒</span><div class="empty-t">Admin Access Required</div><div class="empty-d">Connect with the contract deployer wallet.</div></div>
+        <div class="empty"><span class="empty-ico">🔒</span><div class="empty-t">Admin Access Required</div><div class="empty-d">Connect with the deployer wallet.</div></div>
       </div>
     </div>
-
   </main>
 </div>
-
 <!-- ================================================================
      JAVASCRIPT
-     
+    
      HOW THIS DAPP WORKS:
      ─────────────────────────────────────────────────────────────
      1. User connects MetaMask → we get a Provider + Signer
@@ -513,10 +479,9 @@
      3. We call VIEW functions (free) to load elections/candidates
      4. User picks a candidate → MetaMask popup → transaction sent
      5. Smart contract mints NFT automatically as part of castVote()
-     6. Frontend shows the NFT by calling tokenURI() from the contract
+     6. Frontend shows the NFT by calling tokenURI() (view function = free)
         → contract returns a base64 data URI with embedded SVG image
      ─────────────────────────────────────────────────────────────
-
      WHAT'S NEW vs PART 2:
      ─────────────────────────────────────────────────────────────
      ✅ NFT Badges page – shows all your earned NFTs
@@ -528,20 +493,15 @@
      ─────────────────────────────────────────────────────────────
 ================================================================ -->
 <script>
-
 // ================================================================
 // CONFIG – Update CONTRACT_ADDRESS after deploying!
 // ================================================================
-
 // ⚠️ STEP 1: After running ignition deploy, paste the deployed
-//    address here. Find it in:
-//    ignition/deployments/chain-11155111/deployed_addresses.json  (Sepolia)
-//    ignition/deployments/chain-31337/deployed_addresses.json     (Localhost)
-
+// address here. Find it in:
+// ignition/deployments/chain-11155111/deployed_addresses.json (Sepolia)
+// ignition/deployments/chain-31337/deployed_addresses.json (Localhost)
 const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3"; // ← REPLACE THIS!
-
 const CHAIN_IDS = { HARDHAT: 31337, SEPOLIA: 11155111 };
-
 const ABI = [
   // Read
   "function admin() view returns (address)",
@@ -582,7 +542,6 @@ const ABI = [
   "event ResultsFinalized(uint256 indexed,uint256)",
   "event VoterBadgeMinted(uint256 indexed,uint256 indexed,address indexed)"
 ];
-
 // ================================================================
 // STATE
 // ================================================================
@@ -591,7 +550,6 @@ let userAddress=null, isAdmin=false, chainId=null;
 let allElections=[], currentElecId=null;
 let pendingVote={elecId:null,candId:null};
 let cdInterval=null, refreshInt=null;
-
 // ================================================================
 // INIT
 // ================================================================
@@ -606,7 +564,6 @@ window.addEventListener('load', async () => {
     else showConnectScreen();
   } catch { showConnectScreen(); }
 });
-
 // ================================================================
 // WALLET CONNECTION
 // ================================================================
@@ -624,36 +581,28 @@ async function connectWallet() {
     e.code===4001 ? showToast('warning','Rejected','You cancelled the connection.') : showToast('error','Failed',e.message);
   }
 }
-
 async function setup(addr) {
   showLoad('Loading blockchain data...');
   try {
     userAddress = addr;
     if (!provider) provider = new ethers.BrowserProvider(window.ethereum);
-    if (!signer)   signer   = await provider.getSigner();
-
+    if (!signer) signer = await provider.getSigner();
     const net = await provider.getNetwork();
     chainId = Number(net.chainId);
     updateNet(chainId);
-
     // Create contract instances
-    contract     = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+    contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
     readContract = new ethers.Contract(CONTRACT_ADDRESS, ABI, provider);
-
     // Verify contract exists
     try { await readContract.admin(); } catch {
       showToast('error','Contract Not Found','Check CONTRACT_ADDRESS and make sure the node is running.');
       hideLoad(); showConnectScreen(); return;
     }
-
     const adminAddr = await readContract.admin();
     isAdmin = adminAddr.toLowerCase() === userAddress.toLowerCase();
-
     updateWalletBtn();
     document.getElementById('connectScreen').style.display = 'none';
-
     await loadAll();
-
     // Show NFT banner on Sepolia
     if (chainId === CHAIN_IDS.SEPOLIA) {
       const nb = document.getElementById('nftBanner');
@@ -661,10 +610,8 @@ async function setup(addr) {
       const el = document.getElementById('etherscanNftLink');
       if (el) el.href = `https://sepolia.etherscan.io/address/${CONTRACT_ADDRESS}`;
     }
-
     if (refreshInt) clearInterval(refreshInt);
     refreshInt = setInterval(() => loadAll(true), 15000);
-
     setupEvents();
     hideLoad();
     nav('dashboard');
@@ -674,18 +621,16 @@ async function setup(addr) {
     showConnectScreen();
   }
 }
-
 // ================================================================
 // EVENTS
 // ================================================================
 function setupEvents() {
   if (!readContract) return;
-  readContract.on("VoteCast",          () => { showToast('info','Vote Cast!','Someone just voted on-chain.'); loadAll(true); });
-  readContract.on("ElectionCreated",   () => { showToast('info','New Election!','A new election was created.'); loadAll(true); });
-  readContract.on("ResultsFinalized",  () => { showToast('success','Finalized!','An election has been finalized.'); loadAll(true); });
-  readContract.on("VoterBadgeMinted",  () => { loadAll(true); });
+  readContract.on("VoteCast", () => { showToast('info','Vote Cast!','Someone just voted on-chain.'); loadAll(true); });
+  readContract.on("ElectionCreated", () => { showToast('info','New Election!','A new election was created.'); loadAll(true); });
+  readContract.on("ResultsFinalized", () => { showToast('success','Finalized!','An election has been finalized.'); loadAll(true); });
+  readContract.on("VoterBadgeMinted", () => { loadAll(true); });
 }
-
 // ================================================================
 // DATA LOADING
 // ================================================================
@@ -709,9 +654,7 @@ async function loadAll(silent=false) {
   } catch(e) { console.error('loadAll',e); }
   if (!silent) hideLoad();
 }
-
 async function refreshAll() { showToast('info','Refreshing...','Reloading from blockchain.'); await loadAll(); }
-
 // ================================================================
 // STATUS
 // ================================================================
@@ -720,7 +663,7 @@ function calcStatus(e) {
   if (e.resultsFinalized) return 'Finalized';
   if (!e.isActive) return 'Inactive';
   if (now < Number(e.startTime)) return 'Upcoming';
-  if (now > Number(e.endTime))   return 'Ended';
+  if (now > Number(e.endTime)) return 'Ended';
   return 'Active';
 }
 function badgeHtml(s) {
@@ -728,13 +671,12 @@ function badgeHtml(s) {
   const v = m[s]||'b-ended '+s; const [cls,...lp]=v.split(' ');
   return `<span class="badge ${cls}">${lp.join(' ')}</span>`;
 }
-
 // ================================================================
 // RENDER DASHBOARD
 // ================================================================
 function updateStats() {
   if (!userAddress) return;
-  document.getElementById('s-elec').textContent   = allElections.length;
+  document.getElementById('s-elec').textContent = allElections.length;
   const walletEl = document.getElementById('s-wallet'); if (walletEl) walletEl.textContent = shortA(userAddress);
   document.getElementById('s-active').textContent = allElections.filter(e=>e.status==='Active').length;
   provider.getBalance(userAddress).then(bal=>{const b=document.getElementById('s-balance');if(b)b.textContent='Balance: '+parseFloat(ethers.formatEther(bal)).toFixed(4)+' ETH';}).catch(()=>{});
@@ -751,7 +693,7 @@ function renderElecs() {
 function elecCard(e) {
   const now = Math.floor(Date.now()/1000);
   let ti = '';
-  if (e.status==='Active')    ti = `⏱️ Ends in ${dur(e.endTime-now)}`;
+  if (e.status==='Active') ti = `⏱️ Ends in ${dur(e.endTime-now)}`;
   else if (e.status==='Upcoming') ti = `🕐 Starts in ${dur(e.startTime-now)}`;
   else ti = e.status==='Finalized' ? '✅ Finalized' : '🔵 Ended';
   return `<div class="ec" onclick="openElec(${e.id})">
@@ -767,7 +709,6 @@ function filterElecs(f, btn) {
   const list = f==='all' ? allElections.slice().reverse() : allElections.filter(e=>e.status.includes(f)).reverse();
   g.innerHTML = list.length ? list.map(elecCard).join('') : emptyHtml('🗳️',`No ${f} elections`,'Try another filter.');
 }
-
 // ================================================================
 // ELECTION DETAIL
 // ================================================================
@@ -775,7 +716,6 @@ async function openElec(id) {
   currentElecId = id; nav('detail');
   showLoad('Loading election...'); await renderDetail(id); hideLoad();
 }
-
 async function renderDetail(id) {
   const container = document.getElementById('detailContent');
   try {
@@ -784,21 +724,20 @@ async function renderDetail(id) {
       readContract.getAllCandidates(id),
       userAddress ? readContract.getVoterInfo(id, userAddress) : [false,0n]
     ]);
-    const status   = calcStatus(elec);
-    const voted    = vi[0];
+    const status = calcStatus(elec);
+    const voted = vi[0];
     const votedFor = Number(vi[1]);
-    const total    = Number(elec.totalVotes);
-    const endTs    = Number(elec.endTime);
-    const startTs  = Number(elec.startTime);
-
+    const total = Number(elec.totalVotes);
+    const endTs = Number(elec.endTime);
+    const startTs = Number(elec.startTime);
     // Candidates HTML
     const candsHtml = cands.map(c => {
       const votes = Number(c.voteCount);
-      const pct   = total>0 ? Math.round(votes/total*100) : 0;
+      const pct = total>0 ? Math.round(votes/total*100) : 0;
       const isVotedFor = voted && votedFor===Number(c.id);
-      const highVotes  = Math.max(...cands.map(x=>Number(x.voteCount)));
-      const isWinner   = elec.resultsFinalized && votes===highVotes && votes>0;
-      const avatar     = c.imageUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(c.name)}`;
+      const highVotes = Math.max(...cands.map(x=>Number(x.voteCount)));
+      const isWinner = elec.resultsFinalized && votes===highVotes && votes>0;
+      const avatar = c.imageUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(c.name)}`;
       return `<div class="cc ${isVotedFor?'sel':''} ${isWinner?'winner':''}" id="cc-${c.id}"
                onclick="selectCand(${id},${c.id},'${esc(c.name).replace(/'/g,"\\'")}')">
         ${isWinner?'<div class="crown">👑</div>':''}
@@ -811,14 +750,13 @@ async function renderDetail(id) {
         <div style="font-size:.72rem;color:var(--muted)">${pct}%</div>`:''}
       </div>`;
     }).join('');
-
     // Vote action
     let voteSection='';
     if (!userAddress) {
       voteSection=`<div class="vab"><button class="btn btn-primary btn-lg btn-full" onclick="connectWallet()">🦊 Connect Wallet to Vote</button></div>`;
     } else if (voted) {
       const myBadgeId = await readContract.voterBadgeToken(id, userAddress).catch(()=>0n);
-      const badgeBtn  = Number(myBadgeId)>0
+      const badgeBtn = Number(myBadgeId)>0
         ? `<button class="btn btn-ghost btn-sm" style="margin-left:12px" onclick="showNFT(${Number(myBadgeId)})">🎖️ View Your Badge</button>`
         : '';
       const votedCand = cands.find(c=>Number(c.id)===votedFor);
@@ -833,7 +771,6 @@ async function renderDetail(id) {
     } else {
       voteSection=`<div class="vab"><div class="voted-banner" style="background:rgba(99,102,241,.1);border-color:rgba(99,102,241,.28);color:var(--indigo)">🔵 Voting ended. ${elec.resultsFinalized?'Results finalized.':'Awaiting finalization.'}</div></div>`;
     }
-
     // Countdown
     let cdHtml='';
     if (status==='Active') {
@@ -845,18 +782,15 @@ async function renderDetail(id) {
         <div class="cds"><div class="cdn" id="cd-s">--</div><div class="cdl">Secs</div></div>
       </div></div>`;
     }
-
     // Etherscan link
     const esBase = chainId===CHAIN_IDS.SEPOLIA ? 'https://sepolia.etherscan.io' : null;
-    const esLink  = esBase ? `<a href="${esBase}/address/${CONTRACT_ADDRESS}" target="_blank" class="btn btn-ghost btn-sm">🔍 Etherscan</a>` : '';
-
+    const esLink = esBase ? `<a href="${esBase}/address/${CONTRACT_ADDRESS}" target="_blank" class="btn btn-ghost btn-sm">🔍 Etherscan</a>` : '';
     // Admin actions
     const adminHtml = isAdmin && !elec.resultsFinalized ? `
       <div style="margin-top:22px;padding:18px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.23);border-radius:var(--r2)">
         <div style="font-weight:700;margin-bottom:10px;color:var(--purple)">⚙️ Admin Actions</div>
         <button class="btn btn-danger btn-sm" onclick="finalizeId(${id})">🏁 Finalize This Election</button>
       </div>` : '';
-
     container.innerHTML=`
       <div class="ph">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
@@ -878,7 +812,6 @@ async function renderDetail(id) {
       <div class="cand-grid">${candsHtml||emptyHtml('👤','No candidates yet','')}</div>
       ${voteSection}
       ${adminHtml}`;
-
     if (status==='Active') {
       if (cdInterval) clearInterval(cdInterval);
       cdInterval = setInterval(()=>updateCd(endTs), 1000);
@@ -889,12 +822,10 @@ async function renderDetail(id) {
     container.innerHTML=`<div class="empty"><span class="empty-ico">❌</span><div class="empty-t">Error</div><div class="empty-d">${e.message}</div></div>`;
   }
 }
-
 // ================================================================
 // VOTING
 // ================================================================
 let selCandId=null, selCandName='', selElecId=null;
-
 function selectCand(elecId, candId, name) {
   const e = allElections.find(x=>x.id===elecId);
   if (!e || e.status!=='Active') return;
@@ -905,7 +836,6 @@ function selectCand(elecId, candId, name) {
   const btn = document.getElementById('castBtn');
   if (btn) { btn.disabled=false; btn.textContent=`🗳️ Vote for ${name}`; btn.onclick=()=>showVoteMo(elecId,candId,name); }
 }
-
 function showVoteMo(elecId, candId, name) {
   const e = allElections.find(x=>x.id===elecId);
   document.getElementById('mo-cand').textContent = name;
@@ -914,7 +844,6 @@ function showVoteMo(elecId, candId, name) {
   document.getElementById('voteModal').classList.add('open');
 }
 function closeMo() { document.getElementById('voteModal').classList.remove('open'); }
-
 async function execVote() {
   if (!contract||!userAddress) return;
   closeMo();
@@ -924,22 +853,17 @@ async function execVote() {
     showLoad('Waiting for blockchain confirmation...');
     const receipt = await tx.wait(1);
     hideLoad();
-
     // Find minted token ID from VoterBadgeMinted event
     let mintedTokenId = null;
     try {
       const badgeId = await readContract.voterBadgeToken(BigInt(pendingVote.elecId), userAddress);
       mintedTokenId = Number(badgeId);
     } catch(_) {}
-
     // Etherscan tx link
     const esBase = chainId===CHAIN_IDS.SEPOLIA ? 'https://sepolia.etherscan.io' : null;
-    const txLink  = esBase ? ` <a href="${esBase}/tx/${receipt.hash}" target="_blank" style="color:var(--cyan)">View Tx ↗</a>` : '';
-
+    const txLink = esBase ? ` <a href="${esBase}/tx/${receipt.hash}" target="_blank" style="color:var(--cyan)">View Tx ↗</a>` : '';
     showToast('success','✅ Vote Recorded + NFT Minted!', `Your vote is permanent on-chain!${txLink}`);
-
     if (mintedTokenId) setTimeout(()=>showNFT(mintedTokenId), 2000);
-
     await renderDetail(pendingVote.elecId);
     await loadAll(true);
   } catch(e) {
@@ -951,24 +875,20 @@ async function execVote() {
     else showToast('error','Failed', e.reason||e.message||'Unknown error.');
   }
 }
-
 // ================================================================
 // NFT BADGES
 // ================================================================
-
 // Fetch and display a specific NFT in the modal
 async function showNFT(tokenId) {
   showLoad('Loading NFT...');
   try {
-    const uri  = await readContract.tokenURI(BigInt(tokenId));
+    const uri = await readContract.tokenURI(BigInt(tokenId));
     const info = await readContract.getBadgeInfo(BigInt(tokenId));
     hideLoad();
-
     // tokenURI returns "data:application/json;base64,..."
     // We decode it to get the JSON metadata, which contains the SVG image
     const base64 = uri.split(',')[1];
-    const json   = JSON.parse(atob(base64));
-
+    const json = JSON.parse(atob(base64));
     document.getElementById('nftPreviewImg').src = json.image;
     document.getElementById('nftPreviewMeta').innerHTML=`
       <div style="font-weight:700;font-size:1rem;margin-bottom:6px">${json.name}</div>
@@ -978,32 +898,27 @@ async function showNFT(tokenId) {
         <div>🆔 Token ID: <strong>#${tokenId}</strong></div>
         ${chainId===CHAIN_IDS.SEPOLIA?`<div style="margin-top:8px"><a href="https://testnets.opensea.io/assets/sepolia/${CONTRACT_ADDRESS}/${tokenId}" target="_blank" style="color:var(--cyan)">View on OpenSea ↗</a></div>`:''}
       </div>`;
-
     document.getElementById('nftModal').classList.add('open');
   } catch(e) {
     hideLoad(); showToast('error','NFT Error',e.message);
   }
 }
-
 async function renderMyNFTs() {
   if (!userAddress||!readContract) return;
   const grid = document.getElementById('nftGrid');
   grid.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted)">Loading NFTs...</div>';
-
   try {
     const tokenIds = await readContract.getBadgesOfVoter(userAddress);
     const count = tokenIds.length;
     document.getElementById('s-nfts').textContent = count;
-
     if (count===0) { grid.innerHTML=emptyHtml('🎖️','No Badges Yet','Vote in an election to earn your first NFT voter badge!'); return; }
-
     const cards = await Promise.all(tokenIds.map(async tid=>{
       const id = Number(tid);
       try {
-        const uri  = await readContract.tokenURI(BigInt(id));
+        const uri = await readContract.tokenURI(BigInt(id));
         const info = await readContract.getBadgeInfo(BigInt(id));
         const base64 = uri.split(',')[1];
-        const json   = JSON.parse(atob(base64));
+        const json = JSON.parse(atob(base64));
         return `<div class="nft-card" onclick="showNFT(${id})">
           <img class="nft-img" src="${json.image}" alt="Badge #${id}" loading="lazy"/>
           <div class="nft-body">
@@ -1021,7 +936,6 @@ async function renderMyNFTs() {
     grid.innerHTML = emptyHtml('❌','Error',e.message);
   }
 }
-
 // ================================================================
 // MY VOTES
 // ================================================================
@@ -1052,7 +966,6 @@ async function renderMyVotes() {
   document.getElementById('s-votes').textContent = count;
   c.innerHTML = html || emptyHtml('🗳️','No Votes Yet',"You haven't voted yet. Browse active elections!");
 }
-
 // ================================================================
 // RESULTS
 // ================================================================
@@ -1087,7 +1000,6 @@ async function loadResults() {
     c.innerHTML=html;
   } catch(e) { c.innerHTML=`<div class="empty"><span class="empty-ico">❌</span><div class="empty-t">Error</div><div class="empty-d">${e.message}</div></div>`; }
 }
-
 // ================================================================
 // COUNTDOWN
 // ================================================================
@@ -1101,12 +1013,11 @@ function updateCd(endTs) {
   if (g('cd-m')) g('cd-m').textContent=pad(Math.floor(rem%3600/60));
   if (g('cd-s')) g('cd-s').textContent=pad(rem%60);
 }
-
 // ================================================================
 // ADMIN
 // ================================================================
 function fillDropdowns() {
-  ['cElec','rElec','fElec'].forEach(id=>{
+  ['cElec','rElec','bElec','fElec'].forEach(id=>{
     const sel=document.getElementById(id); if (!sel) return;
     const cv=sel.value; sel.innerHTML='<option value="">Select...</option>';
     allElections.forEach(e=>sel.innerHTML+=`<option value="${e.id}">#${e.id} – ${e.title}</option>`);
@@ -1118,8 +1029,8 @@ async function createElection() {
   const title=document.getElementById('eTitle').value.trim();
   const desc =document.getElementById('eDesc').value.trim();
   const start=document.getElementById('eStart').value;
-  const end  =document.getElementById('eEnd').value;
-  const reg  =document.getElementById('eReg').value==='true';
+  const end =document.getElementById('eEnd').value;
+  const reg =document.getElementById('eReg').value==='true';
   if (!title||!start||!end) { showToast('warning','Missing Fields','Title, Start and End time required.'); return; }
   const st=Math.floor(new Date(start).getTime()/1000);
   const et=Math.floor(new Date(end).getTime()/1000);
@@ -1166,7 +1077,7 @@ async function regVoter() {
 }
 async function batchReg() {
   if (!isAdmin) { showToast('error','Not Admin',''); return; }
-  const elecId=document.getElementById('rElec').value;
+  const elecId=document.getElementById('bElec').value;
   const raw=document.getElementById('bAddrs').value.trim();
   if (!elecId||!raw) { showToast('warning','Missing Fields',''); return; }
   const addrs=raw.split('\n').map(a=>a.trim()).filter(a=>ethers.isAddress(a));
@@ -1195,7 +1106,6 @@ async function finalizeId(id) {
     await loadAll(true);
   } catch(e) { hideLoad(); showToast('error','Failed',e.reason||e.message); }
 }
-
 // ================================================================
 // NAVIGATION
 // ================================================================
@@ -1214,7 +1124,6 @@ function nav(p) {
   }
   closeSb(); window.scrollTo(0,0);
 }
-
 // ================================================================
 // UI HELPERS
 // ================================================================
@@ -1251,14 +1160,14 @@ function showToast(type,title,msg='') {
 }
 function rmToast(id) { const e=document.getElementById(id); if(!e) return; e.style.animation='tout .28s ease both'; setTimeout(()=>e.remove(),280); }
 function toggleSb() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sbOv').classList.toggle('open'); }
-function closeSb()  { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sbOv').classList.remove('open'); }
+function closeSb() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sbOv').classList.remove('open'); }
 function emptyHtml(ico,t,d) { return `<div class="empty"><span class="empty-ico">${ico}</span><div class="empty-t">${t}</div><div class="empty-d">${d}</div></div>`; }
-function shortA(a)  { return a?a.slice(0,6)+'...'+a.slice(-4):'—'; }
+function shortA(a) { return a?a.slice(0,6)+'...'+a.slice(-4):'—'; }
 function fmtDate(ts){ return new Date(ts*1000).toLocaleString('en-IN',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
 function dur(s) { if(s<=0)return'now'; const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60); if(d>0)return`${d}d ${h}h`; if(h>0)return`${h}h ${m}m`; return`${m}m`; }
 function esc(s) { return s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'):''; }
 document.getElementById('voteModal').addEventListener('click',e=>{if(e.target===document.getElementById('voteModal'))closeMo();});
-
+document.getElementById('nftModal').addEventListener('click',e=>{if(e.target===document.getElementById('nftModal'))document.getElementById('nftModal').classList.remove('open');});
 </script>
 </body>
 </html>
