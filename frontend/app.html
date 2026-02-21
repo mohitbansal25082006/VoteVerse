@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoteVerse ⚡ – dApp</title>
+  <meta name="description" content="VoteVerse decentralized voting dApp – cast your blockchain vote." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- ============================================================
+       ETHERS.JS v6 – Loaded from CDN (no build tool needed!)
+       This is the library that lets our page talk to Ethereum.
+  ============================================================ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES
+    ============================================================ */
+    :root {
+      --bg-primary:    #060910;
+      --bg-secondary:  #0d1117;
+      --bg-card:       #111827;
+      --bg-card-hover: #1a2234;
+      --bg-input:      #0d1117;
+
+      --accent-primary:   #6366f1;
+      --accent-secondary: #8b5cf6;
+      --accent-cyan:      #06b6d4;
+      --accent-green:     #10b981;
+      --accent-red:       #ef4444;
+      --accent-yellow:    #f59e0b;
+      --accent-pink:      #ec4899;
+
+      --text-primary:   #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted:     #64748b;
+
+      --border:       rgba(99,102,241,0.2);
+      --border-hover: rgba(99,102,241,0.5);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+
+      --font-body:    'Inter', sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+
+      --sidebar-width: 260px;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* ============================================================
+       SCROLLBAR STYLING
+    ============================================================ */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb { background: var(--accent-primary); border-radius: 3px; }
+
+    /* ============================================================
+       LAYOUT – Sidebar + Main
+    ============================================================ */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ============================================================
+       SIDEBAR
+    ============================================================ */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      z-index: 200;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .logo-text span { color: var(--accent-primary); }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+
+    .nav-section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      padding: 8px 10px 6px;
+      margin-top: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+      margin-bottom: 2px;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(99,102,241,0.08);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: rgba(99,102,241,0.15);
+      color: var(--accent-primary);
+      border-color: rgba(99,102,241,0.25);
+    }
+
+    .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+
+    .sidebar-bottom {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .network-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-green);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+
+    .dot.red { background: var(--accent-red); animation: none; }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* ============================================================
+       TOPBAR
+    ============================================================ */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: 64px;
+      background: rgba(6,9,16,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      z-index: 100;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Hamburger – mobile only */
+    .hamburger-btn {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hamburger-btn span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+    }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      font-family: var(--font-body);
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      box-shadow: 0 0 20px rgba(99,102,241,0.35);
+    }
+    .btn-primary:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(99,102,241,0.55); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:not(:disabled):hover { border-color: var(--border-hover); background: rgba(99,102,241,0.06); }
+
+    .btn-ghost {
+      background: rgba(255,255,255,0.05);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:not(:disabled):hover { color: var(--text-primary); background: rgba(255,255,255,0.08); }
+
+    .btn-danger {
+      background: rgba(239,68,68,0.15);
+      color: var(--accent-red);
+      border: 1px solid rgba(239,68,68,0.3);
+    }
+    .btn-danger:not(:disabled):hover { background: rgba(239,68,68,0.25); }
+
+    .btn-success {
+      background: rgba(16,185,129,0.15);
+      color: var(--accent-green);
+      border: 1px solid rgba(16,185,129,0.3);
+    }
+    .btn-success:not(:disabled):hover { background: rgba(16,185,129,0.25); }
+
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+    .btn-lg { padding: 14px 32px; font-size: 1rem; border-radius: var(--radius-md); }
+    .btn-full { width: 100%; }
+
+    /* Wallet connect button special style */
+    .wallet-btn {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s;
+      box-shadow: 0 0 20px rgba(99,102,241,0.3);
+    }
+    .wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgba(99,102,241,0.5); }
+    .wallet-btn.connected {
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.4);
+      color: var(--accent-green);
+      box-shadow: none;
+    }
+
+    /* ============================================================
+       MAIN CONTENT AREA
+    ============================================================ */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      padding-top: 64px;
+      flex: 1;
+      min-height: 100vh;
+    }
+
+    .page {
+      display: none;
+      padding: 32px 28px;
+      max-width: 1100px;
+    }
+
+    .page.active { display: block; }
+
+    /* ============================================================
+       CONNECT WALLET SCREEN
+    ============================================================ */
+    .connect-screen {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .connect-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 56px 48px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .connect-icon {
+      font-size: 4rem;
+      margin-bottom: 24px;
+      display: block;
+    }
+
+    .connect-title {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .connect-desc {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .connect-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 32px;
+      text-align: left;
+    }
+
+    .connect-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(99,102,241,0.2);
+      border: 1px solid rgba(99,102,241,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       PAGE HEADER
+    ============================================================ */
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       STAT CARDS (Dashboard)
+    ============================================================ */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       ELECTION CARDS (Browse Elections page)
+    ============================================================ */
+    .elections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .election-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .election-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+
+    .election-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+
+    .election-card:hover::after { transform: scaleX(1); }
+
+    .election-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .election-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-active   { background: rgba(16,185,129,0.15); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.35); }
+    .status-upcoming { background: rgba(245,158,11,0.15); color: var(--accent-yellow); border: 1px solid rgba(245,158,11,0.35); }
+    .status-ended    { background: rgba(99,102,241,0.15); color: var(--accent-primary); border: 1px solid rgba(99,102,241,0.35); }
+    .status-finalized{ background: rgba(139,92,246,0.15); color: var(--accent-secondary); border: 1px solid rgba(139,92,246,0.35); }
+
+    .election-desc {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .election-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ============================================================
+       COUNTDOWN TIMER
+    ============================================================ */
+    .countdown-row {
+      display: flex;
+      gap: 10px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .countdown-segment {
+      background: rgba(99,102,241,0.1);
+      border: 1px solid rgba(99,102,241,0.25);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      text-align: center;
+      min-width: 60px;
+    }
+
+    .countdown-num {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent-primary);
+      line-height: 1;
+    }
+
+    .countdown-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* ============================================================
+       CANDIDATE CARDS
+    ============================================================ */
+    .candidates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+
+    .candidate-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      text-align: center;
+    }
+
+    .candidate-card:hover {
+      border-color: var(--accent-primary);
+      transform: translateY(-3px);
+      box-shadow: 0 0 30px rgba(99,102,241,0.2);
+    }
+
+    .candidate-card.selected {
+      border-color: var(--accent-primary);
+      background: rgba(99,102,241,0.08);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+    }
+
+    .candidate-card.winner {
+      border-color: var(--accent-green);
+      background: rgba(16,185,129,0.06);
+    }
+
+    .candidate-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: block;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+      object-fit: cover;
+      border: 2px solid var(--border);
+    }
+
+    .candidate-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .candidate-desc {
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .candidate-votes {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .candidate-votes span {
+      color: var(--accent-primary);
+      font-size: 1.3rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+    }
+
+    /* Vote progress bar */
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.07);
+      border-radius: 999px;
+      height: 6px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+      transition: width 0.8s ease;
+    }
+
+    .selected-check {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: white;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .candidate-card.selected .selected-check { opacity: 1; }
+
+    .winner-crown {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.5rem;
+      filter: drop-shadow(0 0 8px rgba(255,215,0,0.8));
+    }
+
+    /* ============================================================
+       VOTE ACTION BOX
+    ============================================================ */
+    .vote-action-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 24px;
+    }
+
+    .voted-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: var(--radius-md);
+      color: var(--accent-green);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* ============================================================
+       RESULTS CHART
+    ============================================================ */
+    .results-section {
+      margin-top: 28px;
+    }
+
+    .result-row {
+      margin-bottom: 16px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+
+    .result-name { font-weight: 600; }
+    .result-count { color: var(--text-secondary); }
+    .result-pct { font-weight: 700; color: var(--accent-primary); }
+
+    .result-bar-wrap {
+      background: rgba(255,255,255,0.05);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .result-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+      transition: width 1s ease;
+      position: relative;
+    }
+
+    .result-bar.winner-bar {
+      background: linear-gradient(90deg, var(--accent-green), #34d399);
+    }
+
+    /* ============================================================
+       ADMIN PANEL
+    ============================================================ */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .admin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+
+    .admin-card-title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ============================================================
+       FORM ELEMENTS
+    ============================================================ */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-family: var(--font-body);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+
+    .form-textarea { resize: vertical; min-height: 80px; }
+
+    .form-select option { background: var(--bg-card); }
+
+    /* ============================================================
+       TOAST NOTIFICATIONS
+    ============================================================ */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999;
+    }
+
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      min-width: 280px;
+      max-width: 380px;
+      animation: slideInToast 0.3s ease both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toast::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+
+    .toast.success::before { background: var(--accent-green); }
+    .toast.error::before   { background: var(--accent-red); }
+    .toast.warning::before { background: var(--accent-yellow); }
+    .toast.info::before    { background: var(--accent-primary); }
+
+    .toast-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+    .toast-body { flex: 1; }
+    .toast-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
+    .toast-msg { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; }
+
+    .toast-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translateX(100%); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideOutToast {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(100%); }
+    }
+
+    /* ============================================================
+       LOADING SPINNER
+    ============================================================ */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6,9,16,0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9000;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .loading-overlay .spinner {
+      width: 44px;
+      height: 44px;
+      border-width: 3px;
+    }
+
+    .loading-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* ============================================================
+       MODAL
+    ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6,9,16,0.85);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 8000;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      max-width: 500px;
+      width: 100%;
+      transform: scale(0.95) translateY(20px);
+      transition: transform 0.25s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.3rem;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover { color: var(--text-primary); }
+
+    /* ============================================================
+       EMPTY STATE
+    ============================================================ */
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-icon { font-size: 3rem; margin-bottom: 16px; display: block; }
+    .empty-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); }
+    .empty-desc { font-size: 0.9rem; }
+
+    /* ============================================================
+       TABS
+    ============================================================ */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.04);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border: none;
+      background: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+      font-family: var(--font-body);
+    }
+
+    .tab.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.3);
+    }
+
+    /* ============================================================
+       DIVIDER
+    ============================================================ -->
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0;
+    }
+
+    /* ============================================================
+       TX HASH LINK
+    ============================================================ */
+    .tx-link {
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tx-link:hover { text-decoration: underline; }
+
+    /* ============================================================
+       GRADIENT TEXT
+    ============================================================ */
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ============================================================
+       BACK BUTTON
+    ============================================================ */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 6px 0;
+      margin-bottom: 20px;
+      transition: color 0.2s;
+      font-family: var(--font-body);
+    }
+    .back-btn:hover { color: var(--text-primary); }
+
+    /* ============================================================
+       SIDEBAR OVERLAY (mobile)
+    ============================================================ */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 199;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 900px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-overlay.open { display: block; }
+      .topbar { left: 0; }
+      .main-content { margin-left: 0; }
+      .hamburger-btn { display: flex; }
+      .admin-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .page { padding: 20px 16px; }
+      .connect-card { padding: 32px 20px; }
+      .candidates-grid { grid-template-columns: 1fr 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .elections-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 0 16px; }
+      .countdown-row { gap: 6px; }
+      .countdown-segment { padding: 6px 10px; min-width: 50px; }
+      .countdown-num { font-size: 1.3rem; }
+    }
+
+    @media (max-width: 380px) {
+      .candidates-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     LOADING OVERLAY
+============================================================ -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loadingText">Connecting to blockchain...</div>
+</div>
+
+<!-- ============================================================
+     TOAST CONTAINER
+============================================================ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     CONFIRM VOTE MODAL
+============================================================ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🗳️ Confirm Your Vote</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p style="color:var(--text-secondary);font-size:0.95rem;margin-bottom:20px;">
+      You are about to cast a vote on the Ethereum blockchain. This action is <strong style="color:var(--text-primary)">permanent and cannot be undone.</strong>
+    </p>
+    <div style="background:rgba(99,102,241,0.08);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px 20px;margin-bottom:24px;">
+      <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:6px;">Voting for</div>
+      <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;" id="confirmCandidateName">—</div>
+      <div style="color:var(--text-secondary);font-size:0.85rem;margin-top:4px;" id="confirmElectionName">—</div>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-outline btn-full" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary btn-full" id="confirmVoteBtn" onclick="executeVote()">
+        ✅ Confirm Vote
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     APP LAYOUT
+============================================================ -->
+<div class="app-layout">
+
+  <!-- SIDEBAR OVERLAY (mobile tap to close) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ============================================================
+       SIDEBAR
+  ============================================================ -->
+  <aside class="sidebar" id="sidebar">
+    <a href="#" class="sidebar-logo" onclick="navigate('elections'); return false;">
+      <div class="logo-icon">🗳️</div>
+      <span class="logo-text">Vote<span>Verse</span></span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" data-page="elections" onclick="navigate('elections')">
+        <span class="nav-icon">🗳️</span> Browse Elections
+      </div>
+      <div class="nav-item" data-page="my-votes" onclick="navigate('my-votes')">
+        <span class="nav-icon">✅</span> My Votes
+      </div>
+      <div class="nav-item" data-page="results" onclick="navigate('results')">
+        <span class="nav-icon">📈</span> Live Results
+      </div>
+
+      <div class="nav-section-label" style="margin-top:16px;">Admin</div>
+      <div class="nav-item" data-page="admin" onclick="navigate('admin')">
+        <span class="nav-icon">⚙️</span> Admin Panel
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="network-badge" id="networkBadge">
+        <div class="dot red" id="networkDot"></div>
+        <span id="networkName">Not Connected</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       TOP BAR
+  ============================================================ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <!-- Wallet connect button -->
+      <button class="wallet-btn" id="walletBtn" onclick="connectWallet()">
+        🦊 Connect Wallet
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN CONTENT
+  ============================================================ -->
+  <main class="main-content">
+
+    <!-- ======================================================
+         CONNECT WALLET SCREEN (shown when not connected)
+    ====================================================== -->
+    <div id="connectScreen" class="connect-screen" style="display:none;">
+      <div class="connect-card">
+        <span class="connect-icon">🦊</span>
+        <h1 class="connect-title">Connect Your Wallet</h1>
+        <p class="connect-desc">
+          To use VoteVerse, you need MetaMask installed and connected. Your wallet address becomes your unique voter identity.
+        </p>
+        <div class="connect-steps">
+          <div class="connect-step">
+            <div class="step-num">1</div>
+            <span>Install MetaMask from <strong>metamask.io</strong> (Chrome/Firefox extension)</span>
+          </div>
+          <div class="connect-step">
+            <div class="step-num">2</div>
+            <span>Click "Connect Wallet" and approve the connection request</span>
+          </div>
+          <div class="connect-step">
+            <div class="step-num">3</div>
+            <span>Make sure MetaMask is on <strong>Localhost 8545</strong> (Hardhat network)</span>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-lg btn-full" onclick="connectWallet()">
+          🦊 Connect MetaMask
+        </button>
+        <p style="color:var(--text-muted);font-size:0.8rem;margin-top:16px;">
+          No MetaMask? <a href="https://metamask.io" target="_blank" style="color:var(--accent-cyan);">Install it here →</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         PAGE: DASHBOARD
+    ====================================================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard 📊</h1>
+        <p class="page-subtitle">Overview of all VoteVerse activity</p>
+      </div>
+
+      <div class="stats-row" id="dashStats">
+        <div class="stat-card">
+          <div class="stat-label">Total Elections</div>
+          <div class="stat-value gradient-text" id="statTotalElections">—</div>
+          <div class="stat-sub">On-chain elections</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Now</div>
+          <div class="stat-value" style="color:var(--accent-green)" id="statActive">—</div>
+          <div class="stat-sub">Elections open for voting</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Your Votes Cast</div>
+          <div class="stat-value" style="color:var(--accent-primary)" id="statMyVotes">—</div>
+          <div class="stat-sub">Verified on blockchain</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Connected Wallet</div>
+          <div class="stat-value" style="font-size:1rem;font-weight:700;margin-top:4px;" id="statWallet">—</div>
+          <div class="stat-sub" id="statBalance">Balance: —</div>
+        </div>
+      </div>
+
+      <!-- Recent Elections -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;">Recent Elections</h2>
+        <button class="btn btn-ghost btn-sm" onclick="navigate('elections')">View All →</button>
+      </div>
+      <div class="elections-grid" id="dashElections">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ======================================================
+         PAGE: BROWSE ELECTIONS
+    ====================================================== -->
+    <div class="page" id="page-elections">
+      <div class="page-header">
+        <h1 class="page-title">Browse Elections 🗳️</h1>
+        <p class="page-subtitle">All on-chain elections — click to vote or view results</p>
+      </div>
+
+      <div class="tabs" id="electionTabs">
+        <button class="tab active" onclick="filterElections('all', this)">All</button>
+        <button class="tab" onclick="filterElections('Active', this)">🟢 Active</button>
+        <button class="tab" onclick="filterElections('Upcoming', this)">🟡 Upcoming</button>
+        <button class="tab" onclick="filterElections('Ended', this)">🔵 Ended</button>
+        <button class="tab" onclick="filterElections('Finalized', this)">✅ Finalized</button>
+      </div>
+
+      <div class="elections-grid" id="electionsGrid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ======================================================
+         PAGE: ELECTION DETAIL (vote / results view)
+    ====================================================== -->
+    <div class="page" id="page-election-detail">
+      <button class="back-btn" onclick="navigate('elections')">← Back to Elections</button>
+
+      <div id="electionDetailContent">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ======================================================
+         PAGE: MY VOTES
+    ====================================================== -->
+    <div class="page" id="page-my-votes">
+      <div class="page-header">
+        <h1 class="page-title">My Votes ✅</h1>
+        <p class="page-subtitle">Your voting history — all verified on-chain</p>
+      </div>
+      <div id="myVotesList">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ======================================================
+         PAGE: LIVE RESULTS
+    ====================================================== -->
+    <div class="page" id="page-results">
+      <div class="page-header">
+        <h1 class="page-title">Live Results 📈</h1>
+        <p class="page-subtitle">Real-time vote counts from the blockchain</p>
+      </div>
+
+      <div class="form-group" style="max-width:340px;">
+        <label class="form-label">Select Election</label>
+        <select class="form-select" id="resultsElectionSelect" onchange="loadResults()">
+          <option value="">Choose an election...</option>
+        </select>
+      </div>
+
+      <div id="resultsContent">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- ======================================================
+         PAGE: ADMIN PANEL
+    ====================================================== -->
+    <div class="page" id="page-admin">
+      <div class="page-header">
+        <h1 class="page-title">Admin Panel ⚙️</h1>
+        <p class="page-subtitle">Manage elections — only the contract deployer can access this</p>
+      </div>
+
+      <div id="adminContent">
+        <div class="admin-grid">
+
+          <!-- Create Election -->
+          <div class="admin-card">
+            <div class="admin-card-title">➕ Create New Election</div>
+
+            <div class="form-group">
+              <label class="form-label">Election Title *</label>
+              <input type="text" class="form-input" id="elecTitle" placeholder="e.g. Student Council 2025" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea class="form-textarea" id="elecDesc" placeholder="What is this election about?"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Start Time *</label>
+              <input type="datetime-local" class="form-input" id="elecStart" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">End Time *</label>
+              <input type="datetime-local" class="form-input" id="elecEnd" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Voter Registration</label>
+              <select class="form-select" id="elecRegRequired">
+                <option value="false">Open Election (Anyone with a wallet can vote)</option>
+                <option value="true">Whitelist Only (Only registered voters)</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary btn-full" onclick="createElection()">
+              ➕ Create Election
+            </button>
+          </div>
+
+          <!-- Add Candidate -->
+          <div class="admin-card">
+            <div class="admin-card-title">👤 Add Candidate</div>
+
+            <div class="form-group">
+              <label class="form-label">Election *</label>
+              <select class="form-select" id="candidateElecId">
+                <option value="">Select election...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Candidate Name *</label>
+              <input type="text" class="form-input" id="candName" placeholder="e.g. Alex Johnson" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description / Party</label>
+              <textarea class="form-textarea" id="candDesc" placeholder="Brief bio or platform description..." style="min-height:60px;"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Profile Image URL</label>
+              <input type="text" class="form-input" id="candImg" placeholder="https://... (leave blank for avatar)" />
+            </div>
+
+            <button class="btn btn-primary btn-full" onclick="addCandidate()">
+              👤 Add Candidate
+            </button>
+          </div>
+
+          <!-- Register Voter -->
+          <div class="admin-card">
+            <div class="admin-card-title">📋 Register Voter</div>
+
+            <div class="form-group">
+              <label class="form-label">Election *</label>
+              <select class="form-select" id="regVoterElecId">
+                <option value="">Select election...</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Voter Wallet Address *</label>
+              <input type="text" class="form-input" id="regVoterAddr" placeholder="0x..." />
+            </div>
+
+            <button class="btn btn-success btn-full" style="margin-bottom:12px;" onclick="registerVoter()">
+              ✅ Register Voter
+            </button>
+
+            <div class="divider" style="margin:16px 0;"></div>
+
+            <div class="admin-card-title" style="font-size:0.95rem;">📋 Batch Register</div>
+            <div class="form-group">
+              <label class="form-label">Addresses (one per line)</label>
+              <textarea class="form-textarea" id="batchAddrs" placeholder="0xAAA...&#10;0xBBB...&#10;0xCCC..." style="min-height:80px;"></textarea>
+            </div>
+            <button class="btn btn-outline btn-full" onclick="batchRegisterVoters()">
+              📋 Batch Register
+            </button>
+          </div>
+
+          <!-- Finalize Election -->
+          <div class="admin-card">
+            <div class="admin-card-title">🏁 Finalize Election</div>
+            <p style="color:var(--text-secondary);font-size:0.87rem;line-height:1.6;margin-bottom:20px;">
+              Finalizing locks the election permanently and declares the winner. This cannot be undone.
+            </p>
+
+            <div class="form-group">
+              <label class="form-label">Election to Finalize *</label>
+              <select class="form-select" id="finalizeElecId">
+                <option value="">Select election...</option>
+              </select>
+            </div>
+
+            <button class="btn btn-danger btn-full" onclick="finalizeElection()">
+              🏁 Finalize Election
+            </button>
+
+            <div class="divider"></div>
+
+            <div class="admin-card-title" style="font-size:0.95rem;">🔄 Refresh Data</div>
+            <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:12px;">
+              Force reload all data from blockchain.
+            </p>
+            <button class="btn btn-ghost btn-full" onclick="refreshAll()">
+              🔄 Refresh All
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Admin Access Denied -->
+      <div id="adminDenied" style="display:none;">
+        <div class="empty-state">
+          <span class="empty-icon">🔒</span>
+          <div class="empty-title">Admin Access Required</div>
+          <div class="empty-desc">Only the contract deployer can access this panel.<br/>Connect with the admin wallet to continue.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT – The Brain of the dApp
+     
+     CONCEPTS EXPLAINED:
+     
+     1. Provider   = Read-only connection to Ethereum
+                     (like a browser that can READ the blockchain)
+     
+     2. Signer     = Write access backed by your private key
+                     (MetaMask holds your key and signs transactions)
+     
+     3. Contract   = JavaScript object representing the smart contract
+                     We give it the ABI and address → we can call functions
+     
+     4. ABI        = "Application Binary Interface"
+                     A JSON description of all contract functions.
+                     Ethers uses it to encode/decode data to/from Ethereum.
+     
+     5. BigInt     = Ethereum numbers are 256-bit. JS BigInt handles them.
+                     In ethers v6, all uint256 values are JS BigInt.
+============================================================ -->
+<script>
+
+// ================================================================
+// SECTION 1: CONTRACT CONFIGURATION
+// ================================================================
+// ⚠️ IMPORTANT: Replace CONTRACT_ADDRESS with the address printed
+//    after running: npx hardhat run scripts/deploy.ts --network localhost
+//
+// You can find it in deployment-info.json in your project root.
+// ================================================================
+
+const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3"; // ← REPLACE THIS!
+
+// ABI = The "menu" of functions our contract has.
+// This is generated automatically when you compile.
+// We copy the relevant parts here for the frontend to use.
+// Full ABI from: artifacts/contracts/VoteVerse.sol/VoteVerse.json
+const CONTRACT_ABI = [
+  // --- Read Functions (free, no gas) ---
+  "function admin() view returns (address)",
+  "function electionCount() view returns (uint256)",
+  "function elections(uint256) view returns (uint256 id, string title, string description, uint256 startTime, uint256 endTime, bool isActive, bool resultsFinalized, uint256 totalVotes, uint256 candidateCount)",
+  "function getAllElections() view returns (tuple(uint256 id, string title, string description, uint256 startTime, uint256 endTime, bool isActive, bool resultsFinalized, uint256 totalVotes, uint256 candidateCount)[])",
+  "function getElection(uint256) view returns (tuple(uint256 id, string title, string description, uint256 startTime, uint256 endTime, bool isActive, bool resultsFinalized, uint256 totalVotes, uint256 candidateCount))",
+  "function getCandidate(uint256, uint256) view returns (tuple(uint256 id, string name, string description, string imageUrl, uint256 voteCount))",
+  "function getAllCandidates(uint256) view returns (tuple(uint256 id, string name, string description, string imageUrl, uint256 voteCount)[])",
+  "function hasVoted(uint256, address) view returns (bool)",
+  "function voterChoice(uint256, address) view returns (uint256)",
+  "function getVoterInfo(uint256, address) view returns (bool voted, uint256 candidateVotedFor)",
+  "function getResults(uint256) view returns (string[] names, uint256[] voteCounts, uint256 total)",
+  "function getWinner(uint256) view returns (uint256 winnerId)",
+  "function getElectionStatus(uint256) view returns (string)",
+  "function isElectionOpen(uint256) view returns (bool)",
+  "function getRemainingTime(uint256) view returns (uint256)",
+  "function registeredVoters(uint256, address) view returns (bool)",
+  "function requiresRegistration(uint256) view returns (bool)",
+
+  // --- Write Functions (require gas + MetaMask confirmation) ---
+  "function createElection(string, string, uint256, uint256, bool) returns (uint256)",
+  "function addCandidate(uint256, string, string, string) returns (uint256)",
+  "function castVote(uint256, uint256)",
+  "function registerVoter(uint256, address)",
+  "function batchRegisterVoters(uint256, address[])",
+  "function finalizeElection(uint256)",
+
+  // --- Events (listen to blockchain activity) ---
+  "event ElectionCreated(uint256 indexed electionId, string title, uint256 startTime, uint256 endTime)",
+  "event CandidateAdded(uint256 indexed electionId, uint256 indexed candidateId, string name)",
+  "event VoteCast(uint256 indexed electionId, uint256 indexed candidateId, address indexed voter)",
+  "event ResultsFinalized(uint256 indexed electionId, uint256 winnerId)",
+  "event VoterRegistered(uint256 indexed electionId, address indexed voter)"
+];
+
+// Hardhat local network chain ID
+const HARDHAT_CHAIN_ID = 31337;
+
+// ================================================================
+// SECTION 2: APP STATE
+// ================================================================
+
+let provider = null;   // BrowserProvider (MetaMask)
+let signer   = null;   // JsonRpcSigner (your account)
+let contract = null;   // Contract instance (read + write)
+let readContract = null; // Contract instance (read only, no signer)
+
+let userAddress = null;     // Connected wallet address
+let isAdmin     = false;    // Is connected wallet the contract admin?
+let allElections = [];      // Cached elections array
+let currentElectionId = null; // Which election detail is open
+let pendingVote = { electionId: null, candidateId: null }; // Vote pending confirmation
+
+let countdownInterval = null; // Timer for countdown
+let refreshInterval   = null; // Auto-refresh timer
+
+// ================================================================
+// SECTION 3: INITIALIZATION
+// ================================================================
+
+window.addEventListener('load', async () => {
+  // Hide loading overlay after short delay
+  setTimeout(() => hideLoading(), 800);
+
+  // Check if MetaMask is already connected (from a previous session)
+  if (window.ethereum) {
+    // Listen for MetaMask account changes
+    window.ethereum.on('accountsChanged', handleAccountsChanged);
+    // Listen for network changes
+    window.ethereum.on('chainChanged', () => window.location.reload());
+
+    // Try to restore existing connection silently
+    try {
+      const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+      if (accounts.length > 0) {
+        await setupConnection(accounts[0]);
+      } else {
+        showConnectScreen();
+      }
+    } catch (e) {
+      showConnectScreen();
+    }
+  } else {
+    // MetaMask not installed
+    showConnectScreen();
+    showToast('warning', 'MetaMask Not Found', 'Please install MetaMask from metamask.io to use VoteVerse.');
+  }
+});
+
+// ================================================================
+// SECTION 4: WALLET CONNECTION
+// ================================================================
+// CONCEPT: Connecting to MetaMask
+//
+// window.ethereum = object injected by MetaMask into every webpage
+// BrowserProvider = ethers wrapper around window.ethereum
+// getSigner()     = gets the active MetaMask account (the one with the key)
+// eth_requestAccounts = triggers MetaMask popup asking user to connect
+// ================================================================
+
+async function connectWallet() {
+  if (!window.ethereum) {
+    showToast('error', 'MetaMask Not Found', 'Please install MetaMask from metamask.io');
+    window.open('https://metamask.io', '_blank');
+    return;
+  }
+
+  showLoading('Connecting to MetaMask...');
+
+  try {
+    // Step 1: Create a provider (read-only connection to Ethereum via MetaMask)
+    // BrowserProvider wraps window.ethereum (the MetaMask injected object)
+    provider = new ethers.BrowserProvider(window.ethereum);
+
+    // Step 2: Request permission to access user's accounts.
+    // This triggers the MetaMask popup: "Connect to this site?"
+    await provider.send("eth_requestAccounts", []);
+
+    // Step 3: Get the signer (the account that will sign transactions)
+    // The signer has write access backed by MetaMask's key management
+    signer = await provider.getSigner();
+
+    // Step 4: Get the user's wallet address
+    const address = await signer.getAddress();
+
+    await setupConnection(address);
+    showToast('success', 'Wallet Connected!', `Connected: ${shortAddr(address)}`);
+
+  } catch (err) {
+    hideLoading();
+    if (err.code === 4001) {
+      showToast('warning', 'Connection Rejected', 'You rejected the MetaMask connection request.');
+    } else {
+      showToast('error', 'Connection Failed', err.message || 'Could not connect to MetaMask.');
+    }
+  }
+}
+
+async function setupConnection(address) {
+  showLoading('Loading blockchain data...');
+
+  try {
+    userAddress = address;
+
+    // Create provider & signer if not done yet
+    if (!provider) {
+      provider = new ethers.BrowserProvider(window.ethereum);
+    }
+    if (!signer) {
+      signer = await provider.getSigner();
+    }
+
+    // ============================================================
+    // CONCEPT: Contract Instance
+    //
+    // A Contract object in ethers.js combines:
+    // - The contract's address (where it lives on blockchain)
+    // - The ABI (what functions it has)
+    // - A signer or provider (to send/read transactions)
+    //
+    // With signer  → can read AND write (send transactions)
+    // With provider only → can only read (no transactions)
+    // ============================================================
+
+    // Contract with signer = can vote, create elections etc.
+    contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+
+    // Contract with provider only = read-only (for data fetching)
+    readContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, provider);
+
+    // Verify we're on the right network
+    const network = await provider.getNetwork();
+    const chainId = Number(network.chainId);
+
+    updateNetworkBadge(chainId);
+
+    if (chainId !== HARDHAT_CHAIN_ID) {
+      showToast('warning', 'Wrong Network', `Please switch MetaMask to Localhost 8545 (Hardhat). Current chain: ${chainId}`);
+    }
+
+    // Check if this wallet is the admin
+    try {
+      const adminAddress = await readContract.admin();
+      isAdmin = adminAddress.toLowerCase() === userAddress.toLowerCase();
+    } catch (e) {
+      // Contract might not be deployed yet
+      showToast('error', 'Contract Not Found', 'Make sure you have deployed the contract and updated CONTRACT_ADDRESS in app.js');
+      hideLoading();
+      showConnectScreen();
+      return;
+    }
+
+    // Update wallet button UI
+    updateWalletUI();
+
+    // Hide connect screen, show app
+    document.getElementById('connectScreen').style.display = 'none';
+
+    // Load all data from blockchain
+    await loadAllData();
+
+    // Set up auto-refresh every 15 seconds
+    if (refreshInterval) clearInterval(refreshInterval);
+    refreshInterval = setInterval(() => loadAllData(true), 15000);
+
+    // Listen to blockchain events for real-time updates
+    setupEventListeners();
+
+    hideLoading();
+    navigate('dashboard');
+
+  } catch (err) {
+    hideLoading();
+    console.error('Setup error:', err);
+    showToast('error', 'Setup Failed', 'Could not connect to the smart contract. Check your CONTRACT_ADDRESS.');
+    showConnectScreen();
+  }
+}
+
+function handleAccountsChanged(accounts) {
+  if (accounts.length === 0) {
+    // User disconnected MetaMask
+    userAddress = null;
+    signer = null;
+    contract = null;
+    showConnectScreen();
+    showToast('info', 'Wallet Disconnected', 'Your MetaMask wallet was disconnected.');
+  } else if (accounts[0] !== userAddress) {
+    // User switched accounts
+    window.location.reload();
+  }
+}
+
+// ================================================================
+// SECTION 5: BLOCKCHAIN EVENT LISTENERS
+// ================================================================
+// CONCEPT: Events
+// Smart contracts emit Events when something important happens.
+// Our frontend listens to these events to update the UI in real-time
+// WITHOUT needing to poll (refresh) constantly.
+// ================================================================
+
+function setupEventListeners() {
+  if (!readContract) return;
+
+  // Listen for new votes cast
+  readContract.on("VoteCast", (electionId, candidateId, voter) => {
+    console.log(`📢 VoteCast event: election=${electionId}, candidate=${candidateId}, voter=${voter}`);
+    showToast('info', 'Vote Cast!', `Someone just voted in Election #${electionId}`);
+    loadAllData(true); // Refresh data
+  });
+
+  // Listen for new elections created
+  readContract.on("ElectionCreated", (electionId, title) => {
+    showToast('info', 'New Election!', `"${title}" election was created.`);
+    loadAllData(true);
+  });
+
+  // Listen for results finalized
+  readContract.on("ResultsFinalized", (electionId, winnerId) => {
+    showToast('success', 'Election Finalized!', `Election #${electionId} has been finalized. Winner: Candidate #${winnerId}`);
+    loadAllData(true);
+  });
+}
+
+// ================================================================
+// SECTION 6: DATA LOADING
+// ================================================================
+// CONCEPT: Reading from Blockchain
+// "view" functions are FREE to call — no gas, no MetaMask popup.
+// They just READ the current blockchain state.
+// We use readContract (provider only) for reads → cheaper & faster.
+// ================================================================
+
+async function loadAllData(silent = false) {
+  if (!readContract) return;
+
+  if (!silent) showLoading('Loading elections...');
+
+  try {
+    // Fetch all elections from the smart contract
+    // getAllElections() is a view function = FREE to call
+    const raw = await readContract.getAllElections();
+
+    // Convert from Solidity structs to JS objects
+    // Note: Solidity returns BigInt for uint256 values
+    allElections = raw.map(e => ({
+      id:               Number(e.id),
+      title:            e.title,
+      description:      e.description,
+      startTime:        Number(e.startTime),
+      endTime:          Number(e.endTime),
+      isActive:         e.isActive,
+      resultsFinalized: e.resultsFinalized,
+      totalVotes:       Number(e.totalVotes),
+      candidateCount:   Number(e.candidateCount),
+      status:           getStatusFromData(e)
+    }));
+
+    renderDashboard();
+    renderElectionsList();
+    populateAdminDropdowns();
+    populateResultsDropdown();
+
+    if (currentElectionId) {
+      await renderElectionDetail(currentElectionId);
+    }
+
+    await renderMyVotes();
+    updateDashboardStats();
+
+  } catch (err) {
+    console.error('loadAllData error:', err);
+  }
+
+  if (!silent) hideLoading();
+}
+
+async function refreshAll() {
+  showToast('info', 'Refreshing...', 'Reloading all data from blockchain.');
+  await loadAllData();
+}
+
+// ================================================================
+// SECTION 7: STATUS HELPERS
+// ================================================================
+
+function getStatusFromData(e) {
+  const now = Math.floor(Date.now() / 1000);
+  if (e.resultsFinalized) return 'Finalized';
+  if (!e.isActive) return 'Inactive';
+  if (now < Number(e.startTime)) return 'Upcoming';
+  if (now > Number(e.endTime)) return 'Ended';
+  return 'Active';
+}
+
+function statusBadgeHtml(status) {
+  const map = {
+    'Active':    ['status-active',    '🟢 Active'],
+    'Upcoming':  ['status-upcoming',  '🟡 Upcoming'],
+    'Ended':     ['status-ended',     '🔵 Ended'],
+    'Finalized': ['status-finalized', '✅ Finalized'],
+    'Inactive':  ['status-ended',     '⚫ Inactive'],
+  };
+  const [cls, label] = map[status] || ['status-ended', status];
+  return `<span class="status-badge ${cls}">${label}</span>`;
+}
+
+// ================================================================
+// SECTION 8: RENDER DASHBOARD
+// ================================================================
+
+function updateDashboardStats() {
+  if (!userAddress) return;
+
+  const total = allElections.length;
+  const active = allElections.filter(e => e.status === 'Active').length;
+
+  document.getElementById('statTotalElections').textContent = total;
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statWallet').textContent = shortAddr(userAddress);
+  document.getElementById('statMyVotes').textContent = '...'; // updated in renderMyVotes
+
+  // Fetch balance
+  provider.getBalance(userAddress).then(bal => {
+    document.getElementById('statBalance').textContent =
+      'Balance: ' + parseFloat(ethers.formatEther(bal)).toFixed(4) + ' ETH';
+  });
+}
+
+function renderDashboard() {
+  const container = document.getElementById('dashElections');
+  const recent = allElections.slice(-6).reverse(); // Last 6 elections
+  container.innerHTML = recent.length ? recent.map(electionCardHtml).join('') : emptyStateHtml('🗳️', 'No elections yet', 'Ask the admin to create the first election.');
+}
+
+function renderElectionsList() {
+  const container = document.getElementById('electionsGrid');
+  container.innerHTML = allElections.length
+    ? allElections.slice().reverse().map(electionCardHtml).join('')
+    : emptyStateHtml('🗳️', 'No Elections Found', 'No elections have been created yet.');
+}
+
+function electionCardHtml(e) {
+  const now = Math.floor(Date.now() / 1000);
+  let timeInfo = '';
+  if (e.status === 'Active') {
+    const rem = e.endTime - now;
+    timeInfo = `⏱️ Ends in ${formatDuration(rem)}`;
+  } else if (e.status === 'Upcoming') {
+    timeInfo = `🕐 Starts ${formatDuration(e.startTime - now)}`;
+  } else if (e.status === 'Finalized') {
+    timeInfo = `✅ Finalized`;
+  } else {
+    timeInfo = `🔵 Ended`;
+  }
+
+  return `
+    <div class="election-card" onclick="openElection(${e.id})">
+      <div class="election-card-header">
+        <div class="election-title">${escHtml(e.title)}</div>
+        ${statusBadgeHtml(e.status)}
+      </div>
+      <div class="election-desc">${escHtml(e.description) || 'No description provided.'}</div>
+      <div class="election-meta">
+        <span class="meta-item">👥 ${e.totalVotes} votes</span>
+        <span class="meta-item">👤 ${e.candidateCount} candidates</span>
+        <span class="meta-item">${timeInfo}</span>
+      </div>
+    </div>`;
+}
+
+// ================================================================
+// SECTION 9: ELECTION DETAIL – VOTING PAGE
+// ================================================================
+
+async function openElection(id) {
+  currentElectionId = id;
+  navigate('election-detail');
+  showLoading('Loading election details...');
+  await renderElectionDetail(id);
+  hideLoading();
+}
+
+async function renderElectionDetail(id) {
+  const container = document.getElementById('electionDetailContent');
+
+  try {
+    // ============================================================
+    // Read election data from blockchain
+    // These are all view functions — FREE to call
+    // ============================================================
+    const [election, candidates, voterInfo] = await Promise.all([
+      readContract.getElection(id),
+      readContract.getAllCandidates(id),
+      userAddress ? readContract.getVoterInfo(id, userAddress) : [false, 0n]
+    ]);
+
+    const status = getStatusFromData(election);
+    const voted = voterInfo[0];
+    const votedFor = Number(voterInfo[1]);
+    const totalVotes = Number(election.totalVotes);
+    const now = Math.floor(Date.now() / 1000);
+    const endTime = Number(election.endTime);
+    const startTime = Number(election.startTime);
+
+    // Build candidate HTML
+    const candidatesHtml = candidates.map((c, i) => {
+      const votes = Number(c.voteCount);
+      const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
+      const isSelected = false;
+      const isVotedFor = voted && votedFor === Number(c.id);
+      const isWinner = election.resultsFinalized && candidates.reduce((best, x) =>
+        Number(x.voteCount) > Number(best.voteCount) ? x : best, candidates[0]).id === c.id;
+
+      // Avatar: use provided imageUrl or generate one from DiceBear
+      const avatarSrc = c.imageUrl || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(c.name)}`;
+
+      return `
+        <div class="candidate-card ${isVotedFor ? 'selected' : ''} ${isWinner ? 'winner' : ''}"
+             id="cand-${c.id}"
+             onclick="selectCandidate(${id}, ${c.id}, '${escHtml(c.name).replace(/'/g,"\\'")}')">
+          ${isWinner ? '<div class="winner-crown">👑</div>' : ''}
+          <div class="selected-check">✓</div>
+          <img class="candidate-avatar"
+               src="${avatarSrc}"
+               onerror="this.src='https://api.dicebear.com/7.x/shapes/svg?seed=${encodeURIComponent(c.name)}'"
+               alt="${escHtml(c.name)}" />
+          <div class="candidate-name">${escHtml(c.name)}</div>
+          <div class="candidate-desc">${escHtml(c.description) || '—'}</div>
+          ${(status !== 'Upcoming') ? `
+            <div class="candidate-votes"><span>${votes}</span> vote${votes !== 1 ? 's' : ''}</div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">${pct}%</div>
+          ` : ''}
+        </div>`;
+    }).join('');
+
+    // Vote action section
+    let voteSection = '';
+    if (!userAddress) {
+      voteSection = `<div class="vote-action-box"><button class="btn btn-primary btn-lg btn-full" onclick="connectWallet()">🦊 Connect Wallet to Vote</button></div>`;
+    } else if (voted) {
+      voteSection = `
+        <div class="vote-action-box">
+          <div class="voted-banner">
+            ✅ You voted in this election! Your vote for <strong style="margin:0 4px;">${escHtml(candidates.find(c => Number(c.id) === votedFor)?.name || '?')}</strong> is permanently recorded on-chain.
+          </div>
+        </div>`;
+    } else if (status === 'Active') {
+      voteSection = `
+        <div class="vote-action-box">
+          <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:14px;">Select a candidate above, then click cast vote.</p>
+          <button class="btn btn-primary btn-lg btn-full" id="castVoteBtn" disabled onclick="">
+            🗳️ Select a Candidate First
+          </button>
+        </div>`;
+    } else if (status === 'Upcoming') {
+      voteSection = `<div class="vote-action-box"><div class="voted-banner" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.3);color:var(--accent-yellow);">🕐 Voting opens ${formatDate(startTime)}</div></div>`;
+    } else {
+      voteSection = `<div class="vote-action-box"><div class="voted-banner" style="background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.3);color:var(--accent-primary);">🔵 Voting has ended. ${election.resultsFinalized ? 'Results are finalized.' : 'Awaiting finalization.'}</div></div>`;
+    }
+
+    // Countdown timer HTML
+    let countdownHtml = '';
+    if (status === 'Active') {
+      countdownHtml = `
+        <div style="margin:16px 0;">
+          <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:8px;">Time Remaining</div>
+          <div class="countdown-row" id="countdown-${id}">
+            <div class="countdown-segment"><div class="countdown-num" id="cd-d">--</div><div class="countdown-label">Days</div></div>
+            <div class="countdown-segment"><div class="countdown-num" id="cd-h">--</div><div class="countdown-label">Hours</div></div>
+            <div class="countdown-segment"><div class="countdown-num" id="cd-m">--</div><div class="countdown-label">Mins</div></div>
+            <div class="countdown-segment"><div class="countdown-num" id="cd-s">--</div><div class="countdown-label">Secs</div></div>
+          </div>
+        </div>`;
+    }
+
+    // Admin actions
+    let adminHtml = '';
+    if (isAdmin && !election.resultsFinalized) {
+      adminHtml = `
+        <div style="margin-top:24px;padding:20px;background:rgba(139,92,246,0.08);border:1px solid rgba(139,92,246,0.25);border-radius:var(--radius-md);">
+          <div style="font-weight:700;margin-bottom:12px;color:var(--accent-secondary);">⚙️ Admin Actions</div>
+          <button class="btn btn-danger btn-sm" onclick="finalizeElectionId(${id})">🏁 Finalize This Election</button>
+        </div>`;
+    }
+
+    container.innerHTML = `
+      <div class="page-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div>
+            <h1 class="page-title">${escHtml(election.title)}</h1>
+            <p class="page-subtitle">${escHtml(election.description)}</p>
+          </div>
+          ${statusBadgeHtml(status)}
+        </div>
+      </div>
+
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:8px;">
+        <div class="meta-item" style="font-size:0.85rem;color:var(--text-muted);">👥 ${totalVotes} total votes</div>
+        <div class="meta-item" style="font-size:0.85rem;color:var(--text-muted);">👤 ${candidates.length} candidates</div>
+        <div class="meta-item" style="font-size:0.85rem;color:var(--text-muted);">🗓️ Ends ${formatDate(endTime)}</div>
+      </div>
+
+      ${countdownHtml}
+
+      <div class="divider"></div>
+
+      <h2 style="font-family:var(--font-display);font-weight:700;font-size:1.1rem;margin-bottom:4px;">
+        ${status === 'Active' ? '🗳️ Cast Your Vote' : '📊 Candidates & Results'}
+      </h2>
+      <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:16px;">
+        ${status === 'Active' ? 'Click a candidate card to select, then confirm your vote.' : 'Final vote counts from the blockchain.'}
+      </p>
+
+      <div class="candidates-grid">${candidatesHtml || '<div class="empty-state"><span class="empty-icon">👤</span><div class="empty-title">No candidates yet</div></div>'}</div>
+
+      ${voteSection}
+      ${adminHtml}
+    `;
+
+    // Start countdown timer
+    if (status === 'Active') {
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => updateCountdown(endTime), 1000);
+      updateCountdown(endTime);
+    }
+
+  } catch (err) {
+    console.error('renderElectionDetail error:', err);
+    container.innerHTML = `<div class="empty-state"><span class="empty-icon">❌</span><div class="empty-title">Error Loading Election</div><div class="empty-desc">${err.message}</div></div>`;
+  }
+}
+
+// ================================================================
+// SECTION 10: VOTING LOGIC
+// ================================================================
+// CONCEPT: Writing to Blockchain
+//
+// Unlike READ functions (free), WRITE functions:
+// 1. Require a Signer (MetaMask account with ETH for gas)
+// 2. Trigger a MetaMask popup asking user to "Confirm" the transaction
+// 3. Get broadcast to the Ethereum network
+// 4. Get confirmed by miners/validators and added to a block
+// 5. Are permanent — you CANNOT undo a confirmed transaction
+//
+// The process:
+//   tx = await contract.castVote(...)  → sends transaction to MetaMask
+//   MetaMask shows popup → user confirms
+//   tx.wait() → waits for 1 block confirmation
+// ================================================================
+
+let selectedCandidateId = null;
+let selectedCandidateName = '';
+let selectedElectionId = null;
+
+function selectCandidate(electionId, candidateId, candidateName) {
+  // Don't allow selection if already voted or election not active
+  const election = allElections.find(e => e.id === electionId);
+  if (!election || election.status !== 'Active') return;
+
+  // Remove selection from all cards
+  document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+
+  // Select the clicked card
+  const card = document.getElementById(`cand-${candidateId}`);
+  if (card) card.classList.add('selected');
+
+  selectedCandidateId = candidateId;
+  selectedCandidateName = candidateName;
+  selectedElectionId = electionId;
+
+  // Enable the vote button
+  const btn = document.getElementById('castVoteBtn');
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = `🗳️ Vote for ${candidateName}`;
+    btn.onclick = () => showConfirmModal(electionId, candidateId, candidateName);
+  }
+}
+
+function showConfirmModal(electionId, candidateId, candidateName) {
+  const election = allElections.find(e => e.id === electionId);
+  document.getElementById('confirmCandidateName').textContent = candidateName;
+  document.getElementById('confirmElectionName').textContent = election?.title || `Election #${electionId}`;
+
+  pendingVote = { electionId, candidateId };
+
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('open');
+}
+
+async function executeVote() {
+  if (!contract || !userAddress) return;
+  if (!pendingVote.electionId || !pendingVote.candidateId) return;
+
+  closeModal();
+
+  const { electionId, candidateId } = pendingVote;
+
+  showLoading('Sending vote transaction...');
+
+  try {
+    // ============================================================
+    // THIS IS THE ACTUAL VOTE!
+    //
+    // contract.castVote(electionId, candidateId)
+    //
+    // What happens step by step:
+    // 1. Ethers encodes the function call into bytecode
+    // 2. MetaMask pops up: "Confirm Transaction?"
+    // 3. User clicks Confirm
+    // 4. Transaction is broadcast to the Ethereum network
+    // 5. Hardhat node mines it instantly (local) or ~12 seconds (testnet)
+    // 6. tx.wait() waits for 1 confirmation
+    // 7. Transaction is now PERMANENT on the blockchain
+    // ============================================================
+
+    const tx = await contract.castVote(BigInt(electionId), BigInt(candidateId));
+
+    showLoading('Waiting for blockchain confirmation... ⛏️');
+
+    // Wait for 1 block confirmation
+    const receipt = await tx.wait(1);
+
+    hideLoading();
+
+    showToast('success', '✅ Vote Recorded!',
+      `Your vote is permanently recorded on the blockchain. Tx: ${shortAddr(receipt.hash)}`
+    );
+
+    // Refresh election detail
+    await renderElectionDetail(electionId);
+    await loadAllData(true);
+
+  } catch (err) {
+    hideLoading();
+
+    if (err.code === 4001 || err.code === 'ACTION_REJECTED') {
+      showToast('warning', 'Transaction Cancelled', 'You cancelled the MetaMask transaction.');
+    } else if (err.message?.includes('already voted')) {
+      showToast('error', 'Already Voted', 'You have already voted in this election!');
+    } else if (err.message?.includes('Election has ended')) {
+      showToast('error', 'Election Ended', 'This election has already closed.');
+    } else if (err.message?.includes('not registered')) {
+      showToast('error', 'Not Registered', 'This is a whitelist election. You need to be registered by the admin.');
+    } else {
+      showToast('error', 'Transaction Failed', err.reason || err.message || 'Unknown error.');
+    }
+  }
+}
+
+// ================================================================
+// SECTION 11: RESULTS PAGE
+// ================================================================
+
+function populateResultsDropdown() {
+  const sel = document.getElementById('resultsElectionSelect');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">Choose an election...</option>';
+  allElections.forEach(e => {
+    sel.innerHTML += `<option value="${e.id}">${e.title} (#${e.id})</option>`;
+  });
+  if (current) sel.value = current;
+}
+
+async function loadResults() {
+  const id = document.getElementById('resultsElectionSelect').value;
+  const container = document.getElementById('resultsContent');
+
+  if (!id) {
+    container.innerHTML = emptyStateHtml('📊', 'Select an Election', 'Choose an election above to see live results.');
+    return;
+  }
+
+  container.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);">Loading results...</div>`;
+
+  try {
+    const [names, voteCounts, total] = await readContract.getResults(BigInt(id));
+    const election = allElections.find(e => e.id === Number(id));
+    const winnerIdx = voteCounts.reduce((bi, v, i) => Number(v) > Number(voteCounts[bi]) ? i : bi, 0);
+
+    let html = `
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:28px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;">${escHtml(election?.title || `Election #${id}`)}</div>
+            <div style="color:var(--text-muted);font-size:0.85rem;">Total votes cast: <strong style="color:var(--text-primary);">${Number(total)}</strong></div>
+          </div>
+          ${statusBadgeHtml(election?.status || 'Active')}
+        </div>
+        <div class="results-section">`;
+
+    names.forEach((name, i) => {
+      const votes = Number(voteCounts[i]);
+      const pct = Number(total) > 0 ? ((votes / Number(total)) * 100).toFixed(1) : '0.0';
+      const isWinner = i === winnerIdx && Number(total) > 0;
+
+      html += `
+        <div class="result-row">
+          <div class="result-header">
+            <span class="result-name">${isWinner ? '👑 ' : ''}${escHtml(name)}</span>
+            <div style="display:flex;gap:12px;align-items:center;">
+              <span class="result-count">${votes} votes</span>
+              <span class="result-pct">${pct}%</span>
+            </div>
+          </div>
+          <div class="result-bar-wrap">
+            <div class="result-bar ${isWinner ? 'winner-bar' : ''}" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+    });
+
+    if (names.length === 0) {
+      html += emptyStateHtml('👤', 'No Candidates', 'No candidates have been added to this election yet.');
+    }
+
+    html += `</div></div>`;
+    container.innerHTML = html;
+
+  } catch (err) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-icon">❌</span><div class="empty-title">Error</div><div class="empty-desc">${err.message}</div></div>`;
+  }
+}
+
+// Filter elections by status
+let currentFilter = 'all';
+function filterElections(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('#electionTabs .tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+
+  const grid = document.getElementById('electionsGrid');
+  const filtered = filter === 'all'
+    ? allElections.slice().reverse()
+    : allElections.filter(e => e.status.includes(filter)).reverse();
+
+  grid.innerHTML = filtered.length
+    ? filtered.map(electionCardHtml).join('')
+    : emptyStateHtml('🗳️', `No ${filter} elections`, 'Try a different filter.');
+}
+
+// ================================================================
+// SECTION 12: MY VOTES PAGE
+// ================================================================
+
+async function renderMyVotes() {
+  if (!userAddress || !readContract) return;
+
+  const container = document.getElementById('myVotesList');
+  container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">Loading your votes...</div>';
+
+  let myVoteCount = 0;
+  let html = '';
+
+  for (const e of allElections) {
+    try {
+      const [voted, candidateId] = await readContract.getVoterInfo(BigInt(e.id), userAddress);
+      if (voted) {
+        myVoteCount++;
+        let candName = `Candidate #${Number(candidateId)}`;
+        try {
+          const cand = await readContract.getCandidate(BigInt(e.id), candidateId);
+          candName = cand.name;
+        } catch (_) {}
+
+        html += `
+          <div style="background:var(--bg-card);border:1px solid rgba(16,185,129,0.3);border-radius:var(--radius-md);padding:20px 24px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;margin-bottom:4px;">${escHtml(e.title)}</div>
+              <div style="color:var(--text-secondary);font-size:0.85rem;">You voted for: <strong style="color:var(--accent-green);">${escHtml(candName)}</strong></div>
+              <div style="color:var(--text-muted);font-size:0.78rem;margin-top:4px;">Election ended: ${formatDate(e.endTime)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              ${statusBadgeHtml(e.status)}
+              <button class="btn btn-ghost btn-sm" onclick="openElection(${e.id})">View →</button>
+            </div>
+          </div>`;
+      }
+    } catch (_) {}
+  }
+
+  document.getElementById('statMyVotes').textContent = myVoteCount;
+  container.innerHTML = html || emptyStateHtml('🗳️', 'No Votes Yet', "You haven't voted in any elections yet. Browse active elections to cast your first blockchain vote!");
+}
+
+// ================================================================
+// SECTION 13: ADMIN FUNCTIONS
+// ================================================================
+// CONCEPT: Only the admin can call these functions.
+// The smart contract's "onlyAdmin" modifier checks msg.sender === admin.
+// If anyone else tries to call these, the transaction will REVERT
+// (fail and refund gas).
+// ================================================================
+
+function populateAdminDropdowns() {
+  ['candidateElecId', 'regVoterElecId', 'finalizeElecId'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Select election...</option>';
+    allElections.forEach(e => {
+      sel.innerHTML += `<option value="${e.id}">#${e.id} – ${e.title}</option>`;
+    });
+    if (current) sel.value = current;
+  });
+}
+
+async function createElection() {
+  if (!isAdmin) { showToast('error', 'Not Admin', 'Only the contract deployer can create elections.'); return; }
+
+  const title = document.getElementById('elecTitle').value.trim();
+  const desc  = document.getElementById('elecDesc').value.trim();
+  const start = document.getElementById('elecStart').value;
+  const end   = document.getElementById('elecEnd').value;
+  const regRequired = document.getElementById('elecRegRequired').value === 'true';
+
+  if (!title || !start || !end) { showToast('warning', 'Missing Fields', 'Title, Start Time, and End Time are required.'); return; }
+
+  const startTs = Math.floor(new Date(start).getTime() / 1000);
+  const endTs   = Math.floor(new Date(end).getTime()   / 1000);
+
+  if (startTs <= Math.floor(Date.now() / 1000)) { showToast('warning', 'Invalid Time', 'Start time must be in the future.'); return; }
+  if (endTs <= startTs) { showToast('warning', 'Invalid Time', 'End time must be after start time.'); return; }
+
+  showLoading('Creating election on blockchain...');
+
+  try {
+    const tx = await contract.createElection(title, desc, startTs, endTs, regRequired);
+    await tx.wait(1);
+    hideLoading();
+    showToast('success', '✅ Election Created!', `"${title}" is now live on the blockchain.`);
+
+    // Clear form
+    ['elecTitle','elecDesc','elecStart','elecEnd'].forEach(id => document.getElementById(id).value = '');
+
+    await loadAllData(true);
+  } catch (err) {
+    hideLoading();
+    showToast('error', 'Failed', err.reason || err.message);
+  }
+}
+
+async function addCandidate() {
+  if (!isAdmin) { showToast('error', 'Not Admin', 'Only the contract deployer can add candidates.'); return; }
+
+  const elecId = document.getElementById('candidateElecId').value;
+  const name   = document.getElementById('candName').value.trim();
+  const desc   = document.getElementById('candDesc').value.trim();
+  const img    = document.getElementById('candImg').value.trim();
+
+  if (!elecId || !name) { showToast('warning', 'Missing Fields', 'Election and candidate name are required.'); return; }
+
+  showLoading('Adding candidate to blockchain...');
+
+  try {
+    const tx = await contract.addCandidate(BigInt(elecId), name, desc, img);
+    await tx.wait(1);
+    hideLoading();
+    showToast('success', '✅ Candidate Added!', `${name} has been added to the election.`);
+    ['candName','candDesc','candImg'].forEach(id => document.getElementById(id).value = '');
+    await loadAllData(true);
+  } catch (err) {
+    hideLoading();
+    showToast('error', 'Failed', err.reason || err.message);
+  }
+}
+
+async function registerVoter() {
+  if (!isAdmin) { showToast('error', 'Not Admin', 'Only the admin can register voters.'); return; }
+
+  const elecId = document.getElementById('regVoterElecId').value;
+  const addr   = document.getElementById('regVoterAddr').value.trim();
+
+  if (!elecId || !addr) { showToast('warning', 'Missing Fields', 'Election and voter address are required.'); return; }
+  if (!ethers.isAddress(addr)) { showToast('error', 'Invalid Address', 'Please enter a valid Ethereum wallet address.'); return; }
+
+  showLoading('Registering voter...');
+
+  try {
+    const tx = await contract.registerVoter(BigInt(elecId), addr);
+    await tx.wait(1);
+    hideLoading();
+    showToast('success', '✅ Voter Registered!', `${shortAddr(addr)} can now vote in this election.`);
+    document.getElementById('regVoterAddr').value = '';
+  } catch (err) {
+    hideLoading();
+    showToast('error', 'Failed', err.reason || err.message);
+  }
+}
+
+async function batchRegisterVoters() {
+  if (!isAdmin) { showToast('error', 'Not Admin', 'Only the admin can register voters.'); return; }
+
+  const elecId = document.getElementById('regVoterElecId').value;
+  const raw    = document.getElementById('batchAddrs').value.trim();
+
+  if (!elecId || !raw) { showToast('warning', 'Missing Fields', 'Select an election and provide addresses.'); return; }
+
+  const addrs = raw.split('\n').map(a => a.trim()).filter(a => ethers.isAddress(a));
+  if (addrs.length === 0) { showToast('error', 'No Valid Addresses', 'No valid Ethereum addresses found.'); return; }
+
+  showLoading(`Batch registering ${addrs.length} voters...`);
+
+  try {
+    const tx = await contract.batchRegisterVoters(BigInt(elecId), addrs);
+    await tx.wait(1);
+    hideLoading();
+    showToast('success', '✅ Batch Registered!', `${addrs.length} voters registered successfully.`);
+    document.getElementById('batchAddrs').value = '';
+  } catch (err) {
+    hideLoading();
+    showToast('error', 'Failed', err.reason || err.message);
+  }
+}
+
+async function finalizeElection() {
+  const id = document.getElementById('finalizeElecId').value;
+  if (!id) { showToast('warning', 'Select Election', 'Choose an election to finalize.'); return; }
+  await finalizeElectionId(Number(id));
+}
+
+async function finalizeElectionId(id) {
+  if (!isAdmin) { showToast('error', 'Not Admin', 'Only the admin can finalize elections.'); return; }
+
+  if (!confirm(`Are you sure you want to finalize Election #${id}? This is permanent.`)) return;
+
+  showLoading('Finalizing election...');
+
+  try {
+    const tx = await contract.finalizeElection(BigInt(id));
+    await tx.wait(1);
+    hideLoading();
+    showToast('success', '🏁 Election Finalized!', `Election #${id} has been permanently finalized.`);
+    await loadAllData(true);
+  } catch (err) {
+    hideLoading();
+    showToast('error', 'Failed', err.reason || err.message);
+  }
+}
+
+// ================================================================
+// SECTION 14: COUNTDOWN TIMER
+// ================================================================
+
+function updateCountdown(endTime) {
+  const now = Math.floor(Date.now() / 1000);
+  const rem = Math.max(0, endTime - now);
+
+  if (rem === 0 && countdownInterval) {
+    clearInterval(countdownInterval);
+    loadAllData(true); // Refresh when election ends
+    return;
+  }
+
+  const d = Math.floor(rem / 86400);
+  const h = Math.floor((rem % 86400) / 3600);
+  const m = Math.floor((rem % 3600) / 60);
+  const s = rem % 60;
+
+  const el = (id) => document.getElementById(id);
+  if (el('cd-d')) el('cd-d').textContent = String(d).padStart(2,'0');
+  if (el('cd-h')) el('cd-h').textContent = String(h).padStart(2,'0');
+  if (el('cd-m')) el('cd-m').textContent = String(m).padStart(2,'0');
+  if (el('cd-s')) el('cd-s').textContent = String(s).padStart(2,'0');
+}
+
+// ================================================================
+// SECTION 15: NAVIGATION
+// ================================================================
+
+const pageTitles = {
+  'dashboard': 'Dashboard',
+  'elections': 'Browse Elections',
+  'election-detail': 'Election Detail',
+  'my-votes': 'My Votes',
+  'results': 'Live Results',
+  'admin': 'Admin Panel',
+};
+
+function navigate(pageId) {
+  // Stop countdown on navigate away from detail
+  if (pageId !== 'election-detail' && countdownInterval) {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
+  }
+  if (pageId !== 'election-detail') currentElectionId = null;
+
+  // Show/hide pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById(`page-${pageId}`);
+  if (target) target.classList.add('active');
+
+  // Update sidebar
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = document.querySelector(`.nav-item[data-page="${pageId}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  // Update topbar title
+  document.getElementById('topbarTitle').textContent = pageTitles[pageId] || pageId;
+
+  // Admin page: check access
+  if (pageId === 'admin') {
+    document.getElementById('adminContent').style.display = isAdmin ? 'block' : 'none';
+    document.getElementById('adminDenied').style.display  = isAdmin ? 'none' : 'block';
+  }
+
+  closeSidebar();
+  window.scrollTo(0, 0);
+}
+
+// ================================================================
+// SECTION 16: UI HELPERS
+// ================================================================
+
+function updateWalletUI() {
+  const btn = document.getElementById('walletBtn');
+  if (userAddress) {
+    btn.textContent = `🦊 ${shortAddr(userAddress)}`;
+    btn.classList.add('connected');
+  } else {
+    btn.textContent = '🦊 Connect Wallet';
+    btn.classList.remove('connected');
+  }
+}
+
+function updateNetworkBadge(chainId) {
+  const names = { 31337: 'Localhost 8545', 11155111: 'Sepolia', 1: 'Mainnet', 5: 'Goerli' };
+  const name = names[chainId] || `Chain ${chainId}`;
+  const isCorrect = chainId === HARDHAT_CHAIN_ID;
+
+  document.getElementById('networkName').textContent = name;
+  const dot = document.getElementById('networkDot');
+  dot.classList.toggle('red', !isCorrect);
+  const badge = document.getElementById('networkBadge');
+  badge.style.borderColor = isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)';
+  badge.style.color = isCorrect ? 'var(--accent-green)' : 'var(--accent-red)';
+  badge.style.background = isCorrect ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)';
+}
+
+function showConnectScreen() {
+  hideLoading();
+  const cs = document.getElementById('connectScreen');
+  cs.style.display = 'flex';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+}
+
+function showLoading(text = 'Loading...') {
+  document.getElementById('loadingText').textContent = text;
+  document.getElementById('loadingOverlay').style.display = 'flex';
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').style.display = 'none';
+}
+
+function showToast(type, title, msg) {
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  const id = 'toast-' + Date.now();
+  const html = `
+    <div class="toast ${type}" id="${id}">
+      <span class="toast-icon">${icons[type] || 'ℹ️'}</span>
+      <div class="toast-body">
+        <div class="toast-title">${title}</div>
+        ${msg ? `<div class="toast-msg">${msg}</div>` : ''}
+      </div>
+      <button class="toast-close" onclick="removeToast('${id}')">✕</button>
+    </div>`;
+  document.getElementById('toastContainer').insertAdjacentHTML('beforeend', html);
+  setTimeout(() => removeToast(id), 6000);
+}
+
+function removeToast(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.animation = 'slideOutToast 0.3s ease both';
+  setTimeout(() => el.remove(), 300);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+function emptyStateHtml(icon, title, desc) {
+  return `<div class="empty-state"><span class="empty-icon">${icon}</span><div class="empty-title">${title}</div><div class="empty-desc">${desc}</div></div>`;
+}
+
+// Shorten Ethereum address: 0x1234...abcd
+function shortAddr(addr) {
+  if (!addr) return '—';
+  return addr.slice(0, 6) + '...' + addr.slice(-4);
+}
+
+// Format Unix timestamp to human readable
+function formatDate(ts) {
+  return new Date(ts * 1000).toLocaleString('en-IN', {
+    year: 'numeric', month: 'short', day: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+
+// Format seconds into human readable duration
+function formatDuration(secs) {
+  if (secs <= 0) return 'now';
+  const d = Math.floor(secs / 86400);
+  const h = Math.floor((secs % 86400) / 3600);
+  const m = Math.floor((secs % 3600) / 60);
+  if (d > 0) return `${d}d ${h}h`;
+  if (h > 0) return `${h}h ${m}m`;
+  return `${m}m`;
+}
+
+// Escape HTML to prevent XSS
+function escHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// Close modal on overlay click
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+</script>
+</body>
+</html>

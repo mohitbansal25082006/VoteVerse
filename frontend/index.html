@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoteVerse ⚡ – One Wallet. One Vote. Zero Cap.</title>
+  <meta name="description" content="A fully decentralized blockchain-based e-voting system. Secure, transparent, tamper-proof elections powered by Ethereum smart contracts." />
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES – Easy to change colors globally
+    ============================================================ */
+    :root {
+      --bg-primary: #060910;
+      --bg-secondary: #0d1117;
+      --bg-card: #111827;
+      --bg-card-hover: #1a2234;
+
+      --accent-primary: #6366f1;    /* Indigo */
+      --accent-secondary: #8b5cf6;  /* Purple */
+      --accent-cyan: #06b6d4;       /* Cyan */
+      --accent-green: #10b981;      /* Emerald */
+      --accent-pink: #ec4899;       /* Pink */
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --border: rgba(99, 102, 241, 0.2);
+      --border-hover: rgba(99, 102, 241, 0.5);
+
+      --glow-indigo: 0 0 80px rgba(99, 102, 241, 0.3);
+      --glow-purple: 0 0 60px rgba(139, 92, 246, 0.2);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 32px;
+
+      --font-body: 'Inter', sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       BACKGROUND EFFECTS
+    ============================================================ */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -30%;
+      right: -10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.1) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ============================================================
+       UTILITY CLASSES
+    ============================================================ */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gradient-text-purple {
+      background: linear-gradient(135deg, var(--accent-secondary), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 16px 0;
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(6, 9, 16, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-cyan));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .logo-text span {
+      color: var(--accent-primary);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-cta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+      background: rgba(99, 102, 241, 0.06);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(99, 102, 241, 0.6);
+    }
+
+    .btn-large {
+      padding: 14px 32px;
+      font-size: 1rem;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(255,255,255,0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Hamburger for mobile */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 8px;
+      background: none;
+      border: none;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all 0.3s;
+    }
+
+    /* Mobile nav drawer */
+    .mobile-nav {
+      display: none;
+      flex-direction: column;
+      position: fixed;
+      top: 70px;
+      left: 0;
+      right: 0;
+      background: rgba(6, 9, 16, 0.97);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 24px;
+      gap: 20px;
+      z-index: 999;
+    }
+
+    .mobile-nav.open {
+      display: flex;
+    }
+
+    .mobile-nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 500;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 0 80px;
+      position: relative;
+      text-align: center;
+    }
+
+    .hero-content {
+      max-width: 860px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      margin-bottom: 28px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title .line-2 {
+      display: block;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      color: var(--text-secondary);
+      font-weight: 400;
+      letter-spacing: -1px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 60px;
+    }
+
+    /* Hero stats */
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      padding: 28px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 40px;
+      background: var(--border);
+    }
+
+    /* Floating badge */
+    .floating-badge {
+      position: absolute;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: float 3s ease-in-out infinite;
+      box-shadow: var(--glow-indigo);
+    }
+
+    .floating-badge.badge-1 {
+      top: 15%;
+      left: 0;
+      animation-delay: 0s;
+    }
+
+    .floating-badge.badge-2 {
+      top: 20%;
+      right: 0;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       HOW IT WORKS
+    ============================================================ */
+    .section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .section-badge {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+      position: relative;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      position: relative;
+      transition: all 0.3s ease;
+      overflow: hidden;
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(99,102,241,0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .step-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: var(--glow-indigo);
+    }
+
+    .step-card:hover::before {
+      opacity: 1;
+    }
+
+    .step-number {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: rgba(99, 102, 241, 0.15);
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+
+    .step-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+
+    .step-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* ============================================================
+       FEATURES SECTION
+    ============================================================ */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-cyan));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-6px);
+      background: var(--bg-card-hover);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .feature-card:hover::after {
+      transform: scaleX(1);
+    }
+
+    .feature-icon-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 24px;
+    }
+
+    .icon-indigo { background: rgba(99, 102, 241, 0.15); }
+    .icon-cyan { background: rgba(6, 182, 212, 0.15); }
+    .icon-green { background: rgba(16, 185, 129, 0.15); }
+    .icon-purple { background: rgba(139, 92, 246, 0.15); }
+    .icon-pink { background: rgba(236, 72, 153, 0.15); }
+    .icon-orange { background: rgba(249, 115, 22, 0.15); }
+
+    .feature-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       TECH STACK
+    ============================================================ */
+    .tech-section {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tech-scroll {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding: 8px 0;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .tech-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tech-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      white-space: nowrap;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .tech-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+    }
+
+    .tech-emoji {
+      font-size: 1.1rem;
+    }
+
+    /* ============================================================
+       WHY BLOCKCHAIN SECTION
+    ============================================================ */
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .comparison-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      border: 1px solid var(--border);
+    }
+
+    .comparison-card.bad {
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .comparison-card.good {
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .comparison-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .comparison-icon {
+      font-size: 1.8rem;
+    }
+
+    .comparison-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .comparison-subtitle {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .comparison-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comparison-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .check { color: var(--accent-green); font-size: 1rem; }
+    .cross { color: #ef4444; font-size: 1rem; }
+
+    /* ============================================================
+       USE CASES
+    ============================================================ */
+    .usecases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .usecase-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .usecase-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+    }
+
+    .usecase-emoji {
+      font-size: 2.5rem;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .usecase-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .usecase-desc {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* ============================================================
+       FAQ SECTION
+    ============================================================ */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .faq-item.open {
+      border-color: var(--border-hover);
+    }
+
+    .faq-question {
+      padding: 20px 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      user-select: none;
+      transition: color 0.2s;
+    }
+
+    .faq-question:hover {
+      color: var(--accent-primary);
+    }
+
+    .faq-chevron {
+      font-size: 0.7rem;
+      transition: transform 0.3s;
+      color: var(--text-muted);
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+    }
+
+    .faq-answer-inner {
+      padding: 0 24px 20px;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    /* ============================================================
+       CTA SECTION
+    ============================================================ */
+    .cta-section {
+      padding: 100px 0;
+      text-align: center;
+    }
+
+    .cta-box {
+      background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(139,92,246,0.08) 50%, rgba(6,182,212,0.06) 100%);
+      border: 1px solid rgba(99,102,241,0.3);
+      border-radius: var(--radius-xl);
+      padding: 80px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-box::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 300px;
+      background: radial-gradient(ellipse, rgba(99,102,241,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .cta-desc {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin: 0 auto 40px;
+      position: relative;
+    }
+
+    .cta-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 0 32px;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 48px;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      max-width: 300px;
+    }
+
+    .footer-tagline {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 12px;
+      line-height: 1.6;
+    }
+
+    .footer-links-group h4 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-copy {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 12px;
+    }
+
+    .social-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .social-btn:hover {
+      border-color: var(--border-hover);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    /* ============================================================
+       SCROLL TO TOP BUTTON
+    ============================================================ */
+    .scroll-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      background: var(--accent-primary);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      font-size: 1.2rem;
+      color: white;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .scroll-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scroll-top:hover {
+      background: var(--accent-secondary);
+      transform: translateY(-4px);
+    }
+
+    /* ============================================================
+       ANNOUNCEMENT BANNER
+    ============================================================ */
+    .announcement-banner {
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      padding: 10px 0;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      position: relative;
+      z-index: 1001;
+    }
+
+    .announcement-banner a {
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .announcement-banner a:hover {
+      text-decoration: underline;
+    }
+
+    /* ============================================================
+       ANIMATIONS
+    ============================================================ */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .animate-fade-up {
+      animation: fadeInUp 0.7s ease both;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+
+    /* Intersection observer animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       RESPONSIVE DESIGN – Mobile First
+    ============================================================ */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .nav-cta {
+        display: none;
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .hero {
+        padding: 100px 0 60px;
+      }
+
+      .floating-badge {
+        display: none; /* Hide on mobile to avoid overlap */
+      }
+
+      .hero-stats {
+        gap: 24px;
+        padding: 20px;
+      }
+
+      .stat-divider {
+        display: none;
+      }
+
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-top {
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .cta-box {
+        padding: 48px 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .hero-actions .btn {
+        width: 100%;
+      }
+    }
+
+    @media (min-width: 1400px) {
+      .container {
+        max-width: 1320px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       ANNOUNCEMENT BANNER
+  ============================================================ -->
+  <div class="announcement-banner">
+    <a href="#how-it-works">
+      ⚡ VoteVerse is live on Sepolia Testnet — Try it free today! →
+    </a>
+  </div>
+
+  <!-- ============================================================
+       NAVBAR
+  ============================================================ -->
+  <nav class="navbar" id="navbar">
+    <div class="container">
+      <div class="navbar-inner">
+        <a href="#" class="logo">
+          <div class="logo-icon">🗳️</div>
+          <span class="logo-text">Vote<span>Verse</span></span>
+        </a>
+
+        <ul class="nav-links">
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#why-blockchain">Why Blockchain</a></li>
+          <li><a href="#use-cases">Use Cases</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+
+        <div class="nav-cta">
+          <a href="https://github.com" target="_blank" class="btn btn-ghost">
+            ⭐ GitHub
+          </a>
+          <a href="#" class="btn btn-primary">
+            Launch App →
+          </a>
+        </div>
+
+        <button class="hamburger" id="hamburger" aria-label="Open menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="#how-it-works">How It Works</a>
+    <a href="#features">Features</a>
+    <a href="#why-blockchain">Why Blockchain</a>
+    <a href="#use-cases">Use Cases</a>
+    <a href="#faq">FAQ</a>
+    <a href="#" class="btn btn-primary" style="text-align:center;">Launch App →</a>
+  </div>
+
+  <!-- ============================================================
+       HERO SECTION
+  ============================================================ -->
+  <section class="hero">
+    <!-- Floating decorative badges -->
+    <div class="floating-badge badge-1">
+      <div class="dot"></div>
+      <span>Live on Blockchain</span>
+    </div>
+    <div class="floating-badge badge-2">
+      🔐 <span>Zero Trust Required</span>
+    </div>
+
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge animate-fade-up">
+          <span class="badge">⚡ Web3 Voting Revolution</span>
+        </div>
+
+        <h1 class="hero-title animate-fade-up delay-1">
+          <span class="gradient-text">One Wallet.</span><br />
+          <span class="gradient-text">One Vote.</span>
+          <span class="line-2">Zero Cap. 🗳️</span>
+        </h1>
+
+        <p class="hero-subtitle animate-fade-up delay-2">
+          The most secure decentralized e-voting system powered by Ethereum smart contracts.
+          No middlemen. No manipulation. Just pure, transparent democracy on-chain.
+        </p>
+
+        <div class="hero-actions animate-fade-up delay-3">
+          <a href="#" class="btn btn-primary btn-large">
+            🚀 Launch the App
+          </a>
+          <a href="#how-it-works" class="btn btn-outline btn-large">
+            📖 How It Works
+          </a>
+          <a href="https://github.com" target="_blank" class="btn btn-ghost btn-large">
+            ⭐ View on GitHub
+          </a>
+        </div>
+
+        <div class="hero-stats animate-fade-up delay-4">
+          <div class="stat-item">
+            <span class="stat-number gradient-text">100%</span>
+            <span class="stat-label">Decentralized</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number gradient-text-purple">0</span>
+            <span class="stat-label">Intermediaries</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number" style="color: var(--accent-green);">∞</span>
+            <span class="stat-label">Transparency</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number gradient-text">FREE</span>
+            <span class="stat-label">to Deploy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       HOW IT WORKS
+  ============================================================ -->
+  <section class="section" id="how-it-works">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-badge">
+          <span class="badge">📋 Simple Process</span>
+        </div>
+        <h2 class="section-title">How VoteVerse Works</h2>
+        <p class="section-desc">From wallet connection to verified vote — in just 4 steps</p>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card reveal">
+          <div class="step-number">01</div>
+          <div class="step-icon">👛</div>
+          <h3 class="step-title">Connect Your Wallet</h3>
+          <p class="step-desc">Open VoteVerse and connect your MetaMask wallet. Your wallet address becomes your unique voter identity — no username, no password.</p>
+        </div>
+
+        <div class="step-card reveal">
+          <div class="step-number">02</div>
+          <div class="step-icon">🗳️</div>
+          <h3 class="step-title">Browse Elections</h3>
+          <p class="step-desc">See all active elections, their candidates, and current vote counts — all pulled directly from the blockchain in real time.</p>
+        </div>
+
+        <div class="step-card reveal">
+          <div class="step-number">03</div>
+          <div class="step-icon">✅</div>
+          <h3 class="step-title">Cast Your Vote</h3>
+          <p class="step-desc">Select your candidate and confirm the transaction in MetaMask. The smart contract instantly records your vote permanently on-chain.</p>
+        </div>
+
+        <div class="step-card reveal">
+          <div class="step-number">04</div>
+          <div class="step-icon">📊</div>
+          <h3 class="step-title">Verify Results</h3>
+          <p class="step-desc">Watch live results update. When the election ends, anyone can verify every single vote on Etherscan — fully transparent and tamper-proof.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       TECHNOLOGY STACK
+  ============================================================ -->
+  <section class="section tech-section">
+    <div class="container">
+      <div class="section-header reveal" style="margin-bottom: 36px;">
+        <h2 class="section-title" style="font-size: 1.5rem;">Built with Cutting-Edge Tech</h2>
+      </div>
+      <div class="tech-scroll reveal">
+        <div class="tech-pill"><span class="tech-emoji">⟠</span> Ethereum</div>
+        <div class="tech-pill"><span class="tech-emoji">📜</span> Solidity 0.8.28</div>
+        <div class="tech-pill"><span class="tech-emoji">🪖</span> Hardhat v3</div>
+        <div class="tech-pill"><span class="tech-emoji">🔷</span> TypeScript</div>
+        <div class="tech-pill"><span class="tech-emoji">⚡</span> Ethers.js v6</div>
+        <div class="tech-pill"><span class="tech-emoji">🦊</span> MetaMask</div>
+        <div class="tech-pill"><span class="tech-emoji">🔒</span> Solidity Security</div>
+        <div class="tech-pill"><span class="tech-emoji">🧪</span> Mocha + Chai Tests</div>
+        <div class="tech-pill"><span class="tech-emoji">📦</span> Hardhat Ignition</div>
+        <div class="tech-pill"><span class="tech-emoji">🌐</span> Sepolia Testnet</div>
+        <div class="tech-pill"><span class="tech-emoji">🔍</span> Etherscan Verified</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEATURES
+  ============================================================ -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-badge">
+          <span class="badge">🌟 Core Features</span>
+        </div>
+        <h2 class="section-title">Everything You Need for<br /><span class="gradient-text">Secure Elections</span></h2>
+        <p class="section-desc">Built security-first with every edge case handled by smart contract logic</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap icon-indigo">🔗</div>
+          <h3 class="feature-title">Fully Decentralized</h3>
+          <p class="feature-desc">No central server. No company controlling the data. Everything lives on the Ethereum blockchain — permanently and publicly accessible.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap icon-green">🛡️</div>
+          <h3 class="feature-title">Double Vote Prevention</h3>
+          <p class="feature-desc">Smart contract enforces one wallet = one vote. No admin override. No workaround. The code itself is the law.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap icon-cyan">⏱️</div>
+          <h3 class="feature-title">Real-Time Results</h3>
+          <p class="feature-desc">Vote counts update instantly as transactions confirm. Frontend listens to blockchain events for live dashboard updates.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap icon-purple">👑</div>
+          <h3 class="feature-title">Multi-Election Support</h3>
+          <p class="feature-desc">Run multiple elections simultaneously. Each with their own candidates, time windows, and voter restrictions.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap icon-pink">📋</div>
+          <h3 class="feature-title">Voter Registration</h3>
+          <p class="feature-desc">Optional whitelist system for private elections. Admin can register individual voters or batch-import up to 500 addresses at once.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon-wrap icon-orange">🔍</div>
+          <h3 class="feature-title">Publicly Auditable</h3>
+          <p class="feature-desc">Every vote is a public transaction on Etherscan. Anyone can verify the results without trusting any authority.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WHY BLOCKCHAIN
+  ============================================================ -->
+  <section class="section" id="why-blockchain">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-badge">
+          <span class="badge">⚖️ The Problem</span>
+        </div>
+        <h2 class="section-title">Traditional Voting vs.<br /><span class="gradient-text">VoteVerse</span></h2>
+        <p class="section-desc">Why blockchain voting beats legacy systems every time</p>
+      </div>
+
+      <div class="comparison-grid reveal">
+        <div class="comparison-card bad">
+          <div class="comparison-header">
+            <span class="comparison-icon">🏛️</span>
+            <div>
+              <div class="comparison-title">Traditional E-Voting</div>
+              <div class="comparison-subtitle">Centralized & Flawed</div>
+            </div>
+          </div>
+          <ul class="comparison-list">
+            <li><span class="cross">✗</span> Single point of failure — one server down, election fails</li>
+            <li><span class="cross">✗</span> Votes stored in private databases — no public audit</li>
+            <li><span class="cross">✗</span> Admin can modify or delete votes</li>
+            <li><span class="cross">✗</span> Manual counting is slow and error-prone</li>
+            <li><span class="cross">✗</span> Requires trust in a central authority</li>
+            <li><span class="cross">✗</span> Vulnerable to hacking and data breaches</li>
+          </ul>
+        </div>
+
+        <div class="comparison-card good">
+          <div class="comparison-header">
+            <span class="comparison-icon">⚡</span>
+            <div>
+              <div class="comparison-title">VoteVerse (Blockchain)</div>
+              <div class="comparison-subtitle" style="color: var(--accent-green);">Decentralized & Secure</div>
+            </div>
+          </div>
+          <ul class="comparison-list">
+            <li><span class="check">✓</span> No single point of failure — blockchain is always on</li>
+            <li><span class="check">✓</span> Every vote publicly verifiable on Etherscan</li>
+            <li><span class="check">✓</span> Smart contract enforces rules — no human can cheat</li>
+            <li><span class="check">✓</span> Results calculated automatically, instantly</li>
+            <li><span class="check">✓</span> Trustless — you verify, not just believe</li>
+            <li><span class="check">✓</span> Immutable — once voted, cannot be changed</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       USE CASES
+  ============================================================ -->
+  <section class="section" id="use-cases">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-badge">
+          <span class="badge">📈 Use Cases</span>
+        </div>
+        <h2 class="section-title">Where VoteVerse Works</h2>
+        <p class="section-desc">From college campuses to DAOs — any organization can use it</p>
+      </div>
+
+      <div class="usecases-grid">
+        <div class="usecase-card reveal">
+          <span class="usecase-emoji">🎓</span>
+          <h3 class="usecase-title">College Elections</h3>
+          <p class="usecase-desc">Student council, class rep, sports captain votes</p>
+        </div>
+
+        <div class="usecase-card reveal">
+          <span class="usecase-emoji">🏛️</span>
+          <h3 class="usecase-title">DAO Governance</h3>
+          <p class="usecase-desc">Protocol upgrades, fund allocation, community polls</p>
+        </div>
+
+        <div class="usecase-card reveal">
+          <span class="usecase-emoji">🏢</span>
+          <h3 class="usecase-title">Startup Votes</h3>
+          <p class="usecase-desc">Shareholder decisions, board elections, equity splits</p>
+        </div>
+
+        <div class="usecase-card reveal">
+          <span class="usecase-emoji">🌍</span>
+          <h3 class="usecase-title">Community Polls</h3>
+          <p class="usecase-desc">Neighborhood decisions, club elections, online communities</p>
+        </div>
+
+        <div class="usecase-card reveal">
+          <span class="usecase-emoji">🎮</span>
+          <h3 class="usecase-title">Gaming Guilds</h3>
+          <p class="usecase-desc">Guild leadership, treasury use, game policy decisions</p>
+        </div>
+
+        <div class="usecase-card reveal">
+          <span class="usecase-emoji">🌐</span>
+          <h3 class="usecase-title">Digital Governance</h3>
+          <p class="usecase-desc">Open source projects, internet communities, creator DAOs</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FAQ
+  ============================================================ -->
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="section-badge">
+          <span class="badge">❓ FAQ</span>
+        </div>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="faq-list reveal">
+        <div class="faq-item">
+          <div class="faq-question">
+            Do I need to know blockchain to use VoteVerse?
+            <span class="faq-chevron">▼</span>
+          </div>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Not at all! You just need MetaMask installed and some Sepolia ETH (which is free). The UI is designed to be as simple as a regular voting website — click, confirm, done.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            Is voting free?
+            <span class="faq-chevron">▼</span>
+          </div>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              On the Sepolia Testnet, voting is completely free — you use free test ETH from faucets. On Ethereum Mainnet, you pay a small gas fee (usually less than $0.50 USD). Gas fees go to the network validators, not to VoteVerse.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            Can the admin cheat or change votes?
+            <span class="faq-chevron">▼</span>
+          </div>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              No! Once a vote is recorded on the blockchain, it is immutable — even the admin (the person who deployed the contract) cannot modify it. The smart contract code enforces all the rules automatically.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            Can I vote more than once?
+            <span class="faq-chevron">▼</span>
+          </div>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              No. The smart contract tracks every wallet address that has voted. If you try to vote twice, the transaction will be automatically rejected. One wallet = one vote, always.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            How do I verify the results?
+            <span class="faq-chevron">▼</span>
+          </div>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              Every vote is a public transaction on the Ethereum blockchain. You can go to Etherscan (sepolia.etherscan.io), search for the VoteVerse contract address, and see every single vote transaction in plain sight.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            What is a smart contract?
+            <span class="faq-chevron">▼</span>
+          </div>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              A smart contract is a program that lives on the blockchain. Once deployed, it runs exactly as coded — no company, no person can stop it or modify it. Think of it as a vending machine: put in money, get out exactly what's promised.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CTA SECTION
+  ============================================================ -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-box reveal">
+        <h2 class="cta-title">
+          Ready to Vote on the<br />
+          <span class="gradient-text">Blockchain? ⚡</span>
+        </h2>
+        <p class="cta-desc">
+          Join the decentralized voting revolution. Connect your wallet and cast your first blockchain vote in under 60 seconds.
+        </p>
+        <div class="cta-actions">
+          <a href="#" class="btn btn-primary btn-large">
+            🚀 Launch VoteVerse App
+          </a>
+          <a href="https://github.com" target="_blank" class="btn btn-outline btn-large">
+            ⭐ Star on GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#" class="logo" style="text-decoration: none;">
+            <div class="logo-icon">🗳️</div>
+            <span class="logo-text">Vote<span>Verse</span></span>
+          </a>
+          <p class="footer-tagline">
+            A decentralized e-voting system built on Ethereum. Secure, transparent, tamper-proof elections for everyone.
+          </p>
+        </div>
+
+        <div class="footer-links-group">
+          <h4>Project</h4>
+          <ul class="footer-links">
+            <li><a href="#how-it-works">How It Works</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="https://github.com" target="_blank">GitHub Repo</a></li>
+            <li><a href="#" target="_blank">Documentation</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-group">
+          <h4>Tech Stack</h4>
+          <ul class="footer-links">
+            <li><a href="https://hardhat.org" target="_blank">Hardhat v3</a></li>
+            <li><a href="https://docs.ethers.org" target="_blank">Ethers.js v6</a></li>
+            <li><a href="https://soliditylang.org" target="_blank">Solidity 0.8.28</a></li>
+            <li><a href="https://metamask.io" target="_blank">MetaMask</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-group">
+          <h4>Resources</h4>
+          <ul class="footer-links">
+            <li><a href="https://sepolia.etherscan.io" target="_blank">Sepolia Etherscan</a></li>
+            <li><a href="https://faucets.chain.link/sepolia" target="_blank">Sepolia Faucet</a></li>
+            <li><a href="https://ethereum.org" target="_blank">Ethereum.org</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">
+          © 2025 VoteVerse. Built with ❤️ for decentralized democracy. MIT License.
+        </p>
+        <div class="footer-socials">
+          <a href="https://github.com" target="_blank" class="social-btn" title="GitHub">🐙</a>
+          <a href="https://twitter.com" target="_blank" class="social-btn" title="Twitter">🐦</a>
+          <a href="#" class="social-btn" title="Discord">💬</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll to Top -->
+  <button class="scroll-top" id="scrollTop" aria-label="Scroll to top">↑</button>
+
+  <!-- ============================================================
+       JAVASCRIPT – Interactivity
+  ============================================================ -->
+  <script>
+    // ============================================================
+    // NAVBAR – Add "scrolled" class after scrolling
+    // ============================================================
+    const navbar = document.getElementById('navbar');
+    const scrollTop = document.getElementById('scrollTop');
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 80) {
+        navbar.classList.add('scrolled');
+        scrollTop.classList.add('visible');
+      } else {
+        navbar.classList.remove('scrolled');
+        scrollTop.classList.remove('visible');
+      }
+    });
+
+    // ============================================================
+    // SCROLL TO TOP
+    // ============================================================
+    scrollTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ============================================================
+    // HAMBURGER MENU
+    // ============================================================
+    const hamburger = document.getElementById('hamburger');
+    const mobileNav = document.getElementById('mobile-nav');
+
+    hamburger.addEventListener('click', () => {
+      mobileNav.classList.toggle('open');
+    });
+
+    // Close mobile nav when a link is clicked
+    mobileNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileNav.classList.remove('open');
+      });
+    });
+
+    // ============================================================
+    // FAQ ACCORDION
+    // ============================================================
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const question = item.querySelector('.faq-question');
+      question.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+
+        // Close all
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+
+        // Toggle clicked
+        if (!isOpen) {
+          item.classList.add('open');
+        }
+      });
+    });
+
+    // ============================================================
+    // SCROLL REVEAL ANIMATION (Intersection Observer)
+    // ============================================================
+    const revealElements = document.querySelectorAll('.reveal');
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          // Stagger animation for siblings
+          const siblings = entry.target.parentElement.querySelectorAll('.reveal');
+          let delay = 0;
+          siblings.forEach((sib, i) => {
+            if (sib === entry.target) delay = i * 80;
+          });
+
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, delay);
+
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -60px 0px'
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // ============================================================
+    // SMOOTH SCROLL for anchor links
+    // ============================================================
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (href === '#') return;
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          const navHeight = navbar.offsetHeight;
+          const top = target.getBoundingClientRect().top + window.scrollY - navHeight - 20;
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+
+    // ============================================================
+    // ANIMATED COUNTER for hero stats
+    // ============================================================
+    function animateCounter(element, target, suffix = '') {
+      let start = 0;
+      const duration = 1500;
+      const increment = target / (duration / 16);
+
+      const timer = setInterval(() => {
+        start += increment;
+        if (start >= target) {
+          start = target;
+          clearInterval(timer);
+        }
+        element.textContent = Math.floor(start) + suffix;
+      }, 16);
+    }
+
+    // Trigger counter animation when hero stats are visible
+    const heroStats = document.querySelector('.hero-stats');
+    if (heroStats) {
+      const statsObserver = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          statsObserver.disconnect();
+        }
+      });
+      statsObserver.observe(heroStats);
+    }
+  </script>
+</body>
+</html>
